@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-shownow-streaming-especulativo-2026-11",
+  "title": "ShowNow — geração de futuros alternativos para vídeo interativo",
+  "finding": "National University of Singapore: preprint em 25/11/2026, código e pesos confirmados em 28/11. No ViZDoom, a latência mediana da interação à exibição caiu de 620 para 208 ms frente à implementação SolarWM-FT; em teste com políticas equivalentes, ticks vazios de reinício caíram de 1,56% para 0,09%.",
+  "mechanism": "Durante a exibição do trecho atual, o modelo prepara até oito continuações de ações discretas, reutilizando histórico de atenção. A ação seleciona uma ramificação; apenas ela é incorporada ao histórico e decodificada. O processo se repete em blocos de quatro quadros.",
+  "commercialApplication": "Pesquisa de vídeo interativo, narrativas ramificadas e experiências de demonstração de produtos com escolhas discretas, mediante adaptação e validação para outro domínio.",
+  "evidenceStrength": "Preprint, código e pesos públicos; benchmark dos autores em ambiente de jogo. Uma H100 gera 864 x 480 a 16 fps com oito futuros preparados.",
+  "experimentHypothesis": "Prototipar uma narrativa de escolhas discretas e medir latência P50/P95, continuidade visual, descarte de candidatos e custo de GPU, comparando pré-geração com geração reativa.",
+  "risks": "Generalização para cenas reais e comandos livres não demonstrada; consistência cai em trajetórias longas; custo de alternativas descartadas e licenças de dependências devem ser considerados.",
+  "limits": "Código e pesos de inferência 5B BF16 (~10 GB) Apache 2.0; exemplos BSD-3-Clause e dependências sob licenças próprias. H100 80 GB recomendada; 33B não incluído. Sem API comercial oficial confirmada; áudio nativo não documentado.",
+  "sourceTitle": "ShowNow — geração de futuros alternativos para vídeo interativo",
+  "validUntil": "2027-02-28",
+  "collection": "video",
+  "publishedOn": "2026-11-28",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-11-28-shownow-streaming-especulativo.md",
+  "sourceSha256": "eda78c0d156f2368d781229f6a46ca8f80937e7d7f0fb096f3d3e22ace3aaeb6"
+}

@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-lyris-memoria-3d-layout-2026-11",
+  "title": "Lyris — planejamento espacial e memória 3D para vídeo longo",
+  "finding": "NVIDIA e University of Pennsylvania: preprint de 23/11/2026, revisão de 24/11. Demonstra trajetórias de mais de três minutos e 50 metros a partir de uma foto; autores relatam erro de câmera 3,8 vezes menor e melhora média de 22% na consistência ao revisitar locais, em quatro conjuntos de dados.",
+  "mechanism": "Um VLM planeja caixas 3D rotuladas para regiões ainda não observadas; uma nuvem de pontos persistente guarda regiões já vistas. Renderizações de layout e memória, além de referências de aparência, condicionam o gerador. O experimento principal usa MiniMax H3 adaptado e há variante treinada com Cosmos3 Nano.",
+  "commercialApplication": "Pré-visualização cinematográfica, cenários recorrentes, tours virtuais sintéticos e publicidade com cenários controláveis. Não representa reconstrução fiel de ambientes reais não fotografados.",
+  "evidenceStrength": "Preprint e demonstrações oficiais; resultados dos autores, sem reprodução independente. Avaliação em trajetórias de ida e volta com até cerca de um minuto, distinta da duração máxima demonstrada.",
+  "experimentHypothesis": "Comparar um pipeline com layout 3D persistente e referências de aparência contra geração por imagens de referência apenas, medindo consistência de objetos, erro de câmera e custo por cena aprovada.",
+  "risks": "Geometria estimada pode acumular erros; regiões invisíveis são inventadas; treinamento em cenas estáticas; caixas não especificam forma fina; uso em documentários exige transparência.",
+  "limits": "Pesquisa limitada: página e artigo disponíveis, sem código, pesos adaptados, API ou preço comercial confirmados. Não é interativo; resolução experimental 832 x 480. O artigo CC BY 4.0 não equivale a licença de implementação.",
+  "sourceTitle": "Lyris — planejamento espacial e memória 3D para vídeo longo",
+  "validUntil": "2027-02-28",
+  "collection": "video",
+  "publishedOn": "2026-11-28",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-11-28-lyris-memoria-3d-layout.md",
+  "sourceSha256": "b8f75d150b830d99cb197ecaaeaba28e9d857c84f47b4966df1f3c6655f291eb"
+}

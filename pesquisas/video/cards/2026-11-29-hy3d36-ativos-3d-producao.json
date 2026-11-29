@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-hy3d36-ativos-3d-2026-11",
+  "title": "Tencent Hy3D 3.6 — ativos tridimensionais editáveis para audiovisual",
+  "finding": "Lançamento de 27/11/2026: até 2 milhões de faces e texturas 8K, contra 1,5 milhão e 4K na versão 3.1. API documentada e preço de 3–9 CNY por ativo antes de promoções.",
+  "mechanism": "Geração de geometria e texturas a partir de imagens, com PBR e exportação para formatos de produção; APIs complementares de topologia, UV, rigging e movimento.",
+  "commercialApplication": "Construir biblioteca persistente de produtos, adereços e personagens para publicidade, animação e efeitos visuais, com renderização de múltiplas tomadas.",
+  "evidenceStrength": "Documentação e preços oficiais, lançamento corroborado pela imprensa. Qualidade visual independente ainda não validada.",
+  "experimentHypothesis": "Gerar 20 ativos com Hy3D 3.6 e comparar custo total, topologia, erro geométrico e fidelidade de material em três câmeras e duas iluminações.",
+  "risks": "Malhas densas exigem redução e inspeção; dimensões e marcas podem divergir. Não confundir textura 8K com vídeo 8K. Disponibilidade internacional e condições comerciais não verificadas.",
+  "limits": "API TokenHub documentada, três tarefas simultâneas por padrão, sem pesos 3.6 confirmados. Preços em CNY; termos de uso e acesso do Brasil devem ser confirmados.",
+  "sourceTitle": "Tencent Hy3D 3.6 — ativos tridimensionais editáveis para audiovisual",
+  "validUntil": "2027-02-28",
+  "collection": "video",
+  "publishedOn": "2026-11-29",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-11-29-hy3d36-ativos-3d-producao.md",
+  "sourceSha256": "62c92869d4672a1e0e156ded9e09a626b65ea6f8a86762bc76ecc969e4a82989"
+}

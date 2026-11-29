@@ -614,6 +614,32 @@ class LearningCycleValueFlowProjectionTest {
     assertThat(flow.saleBlocker()).isEqualTo(work().reason());
   }
 
+  /** Mira mantém a revisão com Psique quando a prova do seu próprio runtime já foi aceita. */
+  @Test
+  void registeredNonKitPrototypeKeepsTechnicalReviewWithPsique() {
+    var cycle = videoFixture(10, 9, 102, "mira-private-candidate-v3");
+    cycle.setStage("ADJUSTMENT");
+    var candidateWork =
+        new Work(
+            127L,
+            3,
+            "Construção",
+            "technicalHomologation",
+            6,
+            "Homologação técnica",
+            "Psique",
+            "NOT_STARTED",
+            "Prova aceita.",
+            "/products/10/value-chain-history");
+    var flow = projection.resolve(cycle, candidateWork);
+    assertThat(flow.prototypeRegistered()).isTrue();
+    assertThat(flow.resolvingResponsible()).isEqualTo("Psique");
+    assertThat(flow.awaitingResponsible()).isNull();
+    assertThat(flow.decisionNeeded()).isFalse();
+    assertThat(flow.activeExecution()).isFalse();
+    verify(events, never()).saveAndFlush(any());
+  }
+
   /**
    * O relógio de espera usa a entrega do pacote mais recente, sem manter a data da especificação
    * anterior.

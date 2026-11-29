@@ -11959,3 +11959,8 @@ mostra Dédalo como responsável por suprir a prova que Psique aguarda. A regres
 verifica outra identidade, o caminho histórico, a ausência de recibo válido e uma
 tentativa posterior bloqueada. O harness privado exercita a composição editorial
 com o mesmo recibo em duas identidades. [Matriz e limites](../homologacao/continuidade-kit-privado-capella-4057.md).
+
+A validação do PR também reproduziu `LOOP-PDE-REVISAO-MANIFESTO-GLOBAL-MUTAVEL`:
+Mira tinha três fontes compartilhadas versionadas na v92. A regressão confirmou
+que uma prova já registrada mantém a revisão com Psique. A atestação de
+compatibilidade v93 registra as três fontes validadas e preserva a v92.

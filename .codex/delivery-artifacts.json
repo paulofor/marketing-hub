@@ -123,6 +123,8 @@
     ".local/continuity-4057/beauty-report.json",
     ".local/continuity-4057/beauty-coverage/report.json",
     ".local/continuity-4057/beauty-captures",
-    ".local/continuity-4057/production"
+    ".local/continuity-4057/production",
+    ".local/continuity-4057/architecture.log",
+    ".local/continuity-4057/mira-compatibility.log"
   ]
 }

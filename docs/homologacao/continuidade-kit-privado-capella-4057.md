@@ -42,3 +42,16 @@ A primeira rodada abriu os kits e concluiu a matriz técnica, mas a fixture loca
 de Psique ainda omitia `humanSummary`, obrigatório nos dois schemas de cenário.
 A fixture agora envia o campo e identifica chaves ausentes ou extras sem afrouxar
 o contrato usado pelo agente.
+
+## Compatibilidade da revisão de Mira
+
+O empacotador de evidências reproduziu a falha do CI do PR #5902. A revisão
+vigente de Mira também referencia a projeção de trabalho, seu teste e a
+fixture de integração de Têmis. A regressão cobre a candidata de Mira com
+prova própria já registrada, no mesmo estado de espera pela homologação.
+A responsabilidade continua com Psique, sem nova decisão humana ou gravação.
+
+A atestação de compatibilidade v93 atualiza apenas as três fontes validadas e
+mantém a v92 como base imutável. A superfície privada de Mira continuou
+respondendo por HTTPS. A política de publicação e os pareceres anteriores
+foram preservados.

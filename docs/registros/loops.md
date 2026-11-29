@@ -11964,3 +11964,8 @@ A validação do PR também reproduziu `LOOP-PDE-REVISAO-MANIFESTO-GLOBAL-MUTAVE
 Mira tinha três fontes compartilhadas versionadas na v92. A regressão confirmou
 que uma prova já registrada mantém a revisão com Psique. A atestação de
 compatibilidade v93 registra as três fontes validadas e preserva a v92.
+
+A mesma entrega reproduziu uma falha independente de CI. O gate do PDE dependia
+de um build diário de FFmpeg removido pelo fornecedor. O instalador usa agora a
+edição mensal com hash fixado e teste real do SVG, sem regerar ativos publicados.
+[Retenção e verificação](../homologacao/pde-ci-ffmpeg-retencao-mensal-20261129.md).

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Confere preparo de ferramentas de vídeo sem APT, execução de containers ou dados produtivos."""
+import calendar
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -53,8 +55,11 @@ printf '#!/bin/bash\\n[[ "$1" == -version ]] || echo 1080,1920\\n' > "$RUNNER_TE
         self.assertEqual((self.root / "calls").read_text().strip(), "download")
         self.assertEqual((self.root / "path").read_text().strip(), str(self.root / "pde-video-tools"))
         script = (ROOT / "scripts/prepare-ci-video-tools.sh").read_text()
-        self.assertIn("autobuild-2026-11-11-12-39", script)
-        self.assertIn("32430dc6642d835511470728811e1555ec7ec09d4d27638b059f0e577a98d4e7", script)
+        pinned = re.search(r"releases/download/autobuild-(\d{4})-(\d{2})-(\d{2})-\d{2}-\d{2}/", script)
+        self.assertIsNotNone(pinned)
+        year, month, day = map(int, pinned.groups())
+        self.assertEqual(day, calendar.monthrange(year, month)[1], "O build precisa da retenção mensal.")
+        self.assertRegex(script, r"'[0-9a-f]{64}' \"\$video_archive\" \| sha256sum --check -")
 
     def test_wrong_svg_dimensions_fail_before_exposing_path(self):
         self.write("ffmpeg")

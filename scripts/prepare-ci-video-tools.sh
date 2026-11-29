@@ -11,10 +11,11 @@ if command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null; then
   video_ffprobe=$(command -v ffprobe)
 else
   video_archive="$video_tools_dir/ffmpeg.tar.xz"
+  # O fornecedor retém o último build de cada mês por dois anos; os diários expiram em 14 builds.
   curl --fail --silent --show-error --location --max-time 90 \
-    https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-11-12-39/ffmpeg-n8.1.3-35-gf1acb0a266-linux64-gpl-8.1.tar.xz \
+    https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n8.1.3-27-g8dca1586f4-linux64-gpl-8.1.tar.xz \
     --output "$video_archive"
-  printf '%s  %s\n' '32430dc6642d835511470728811e1555ec7ec09d4d27638b059f0e577a98d4e7' "$video_archive" | sha256sum --check -
+  printf '%s  %s\n' '41e9c565594c390622cf968d82fa4135d9e9a11d06c1515644288cbc844e3380' "$video_archive" | sha256sum --check -
   tar -xJf "$video_archive" --strip-components=2 -C "$video_tools_dir" \
     --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'
   chmod 755 "$video_tools_dir/ffmpeg" "$video_tools_dir/ffprobe"

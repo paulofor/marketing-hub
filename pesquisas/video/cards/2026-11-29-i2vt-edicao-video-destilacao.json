@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-i2vt-edicao-destilacao-2026-11",
+  "title": "I2VT — transferência de capacidades de edição de imagem para vídeo",
+  "finding": "Código e três adaptações anunciados em 24/11/2026; artigo de 25/11. No OpenVE++, I2VT-1.3B passou de 1,54 para 3,39 e I2VT-CoF de 1,16 para 4,01 (escala 1–5, Gemini 3.8 Flash).",
+  "mechanism": "Destilação on-policy: editor de imagens congelado orienta cada passo de denoising do editor de vídeo, que é ajustado via LoRA em imagens individuais. O professor é descartado na inferência.",
+  "commercialApplication": "Correção de atuação, iluminação e movimentos em clipes, sem nova filmagem, com consentimento e revisão humana.",
+  "evidenceStrength": "Preprint e código público; resultados dos autores em 207 pares de vídeo/instrução no OpenVE++. LoRA 1.3B e licença Apache 2.0 verificados diretamente.",
+  "experimentHypothesis": "Comparar editor-base e adaptação I2VT em 30 clipes próprios, medindo aderência, identidade, estabilidade temporal, custo e taxa de aprovação.",
+  "risks": "Generalização e áudio não validados; avaliação automatizada pelos autores; alterações de pessoas reais exigem consentimento.",
+  "limits": "Código e LoRA 1.3B Apache 2.0; modelos maiores anunciados no README, mas downloads não reconfirmados diretamente nesta rodada. Dependências com licenças próprias. Sem API comercial confirmada.",
+  "sourceTitle": "I2VT — transferência de capacidades de edição de imagem para vídeo",
+  "validUntil": "2027-02-28",
+  "collection": "video",
+  "publishedOn": "2026-11-29",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-11-29-i2vt-edicao-video-destilacao.md",
+  "sourceSha256": "46aa70d88044502b2f06e8fa24962b9651614dd04ff6781ae6230aad01bc8fb8"
+}

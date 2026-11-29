@@ -1,0 +1,18 @@
+{
+  "cardKey": "ia-assistiva-controle-humano-compra",
+  "collection": "momentos-de-compra-b2c",
+  "title": "Descobrir requisitos e preservar controle na compra assistida por IA",
+  "finding": "Na Black Friday dos EUA, visitas referidas por IA converteram 68% mais que as demais, segundo Adobe via CMSWire. No benchmark Visa, 57,2% das tentativas passaram; 54% das reprovadas ainda terminaram em compra inadequada ou insuficientemente fundamentada. Modelos que mais descobriram requisitos implícitos passaram 70,2%, contra 44,4% dos que menos descobriram.",
+  "mechanism": "A conversa pode identificar necessidades implícitas e encaminhar visitantes com maior intenção. Uma confirmação explícita pode evitar escolhas incompatíveis, sem prova causal de maior conversão.",
+  "commercialApplication": "Testar perguntas adaptativas, shortlist fundamentada e confirmação humana antes do checkout, mantendo oferta, preço e público comparáveis.",
+  "evidenceStrength": "Moderada: dados observacionais de varejo e benchmark estruturado de 22 modelos, 15 cenários e três tentativas; não é experimento comercial com consumidores.",
+  "publishedOn": "2026-11-29",
+  "validUntil": "2027-01-15",
+  "experimentHypothesis": "Comparada à jornada assistiva convencional, a jornada que esclarece requisitos e confirma escolhas poderá reduzir inadequações e reembolsos sem reduzir pagamentos líquidos por visitante.",
+  "risks": "Não confundir seleção de tráfego com efeito causal; evitar perguntas desnecessárias, alegações de recomendação independente e compras sem autorização.",
+  "limits": "Varejo dos EUA em evento sazonal; sem participação absoluta de tráfego IA nas fontes consultadas. Benchmark limitado a três categorias, sem pagamento real. Efeito no Brasil e no Marketing Hub desconhecido.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/ia-aplicada/cards/fontes/2026-11-29-adobe-visa-compra-assistiva.md",
+  "sourceTitle": "Compra assistida por IA: conversão observada e limites de autonomia",
+  "sourceSha256": "e5f7881d34d9919856ce7aa3c656a00ed9094f50695f54d8b5d46223eeb180f2"
+}

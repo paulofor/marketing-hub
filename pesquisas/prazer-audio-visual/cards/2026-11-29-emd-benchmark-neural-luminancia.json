@@ -1,0 +1,18 @@
+{
+  "cardKey": "emd-benchmark-neural-luminancia",
+  "collection": "prazer-audio-visual",
+  "title": "Benchmark neural audiovisual com controle de luminância",
+  "finding": "O EMD registrou EEG e olhar de seis adultos em 1.102 clipes de três segundos. O EEG codifica características dos estímulos e a resposta pupilar se associa inversamente à luminância a partir de 0,3 s.",
+  "mechanism": "A representação neural varia no tempo com o estímulo; a resposta pupilar inclui o reflexo à luz, não sendo uma medida específica de emoção ou recompensa.",
+  "commercialApplication": "Usar o EMD como benchmark auxiliar de modelos temporais de vídeo, controlar luminância nas análises pupilares e validar agrado e compreensão separadamente com espectadores.",
+  "evidenceStrength": "Moderada para viabilidade técnica e associação pupila-luminância no protocolo; baixa para generalização e aplicações comerciais.",
+  "publishedOn": "2026-11-29",
+  "validUntil": "2027-01-13",
+  "experimentHypothesis": "Comparar um modelo de atributos estáticos a um temporal nos 102 clipes reservados, com controle de luminância na análise pupilar. Medir correlação fora da amostra e estabilidade por pessoa. Validar agrado e compreensão com voluntários em experimento independente.",
+  "risks": "Vazamento entre clipes ou sessões; interpretar reflexo pupilar como emoção; confundir ajuste neural com prazer ou venda; uso de vídeos sem verificar direitos.",
+  "limits": "Seis adultos, fixação central, clipes de três segundos, 34 silenciosos. Não mede diretamente prazer ou dopamina. fMRI complementar de outra amostra, não registro simultâneo.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/prazer-audio-visual/cards/fontes/2026-11-29-emd-benchmark-neural-luminancia-v1.md",
+  "sourceTitle": "Fonte revisada v1 — Benchmark neural audiovisual com controle de luminância",
+  "sourceSha256": "8eb501759d1df6fab6e6b7d032450b7c27458715e6e67ed7228b4a5d32bb38fe"
+}

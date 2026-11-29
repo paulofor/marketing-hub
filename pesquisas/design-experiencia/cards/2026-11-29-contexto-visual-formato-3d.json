@@ -1,0 +1,18 @@
+{
+  "cardKey": "contexto-visual-atencao-video-3d-paineis",
+  "collection": "video",
+  "title": "Contexto de visualização antes de efeitos 3D em vídeos",
+  "finding": "Em teste VR com 108 pessoas, a posição de observação esteve associada à duração da fixação no painel (p < 0,001), mas o formato 3D anamórfico não mostrou vantagem geral frente aos formatos 2D (p = 0,754).",
+  "mechanism": "Tamanho angular, legibilidade e competição visual podem influenciar a atenção; esses fatores não foram isolados.",
+  "commercialApplication": "Testar enquadramento e legibilidade da mensagem em condições reais de visualização antes de investir em efeitos 3D para painéis e experiências imersivas.",
+  "evidenceStrength": "Estudo controlado com eye-tracking em VR, grupos balanceados não aleatórios; evidência contextual, sem comprovação comercial.",
+  "publishedOn": "2026-11-29",
+  "validUntil": "2027-01-13",
+  "experimentHypothesis": "Em múltiplos criativos com informação equivalente, adaptar a mensagem à condição de visualização melhorará compreensão e lembrança mais do que adicionar efeitos 3D; medir também comportamento e pagamentos reais quando aplicável.",
+  "risks": "Não interpretar fixação como desejo ou prazer; não concluir que 3D nunca funciona nem que resultados de painéis se transferem diretamente ao celular.",
+  "limits": "Um criativo por formato, uma cena, 12 pessoas por condição, posições estáticas e fatores espaciais confundidos; sem medida de lembrança ou vendas.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/design-experiencia/cards/fontes/2026-11-29-contexto-visual-formato-3d.md",
+  "sourceTitle": "Contexto de visualização e atenção a vídeos 3D",
+  "sourceSha256": "18a2db972bec30e3aa859e28e1c64b00b9fdf0b13f4b6e879678f93406a6887a"
+}

@@ -76,6 +76,12 @@ antes de ela chegar ao host. Falha da CA, desafio, instalação ou reload contin
 bloqueando o resultado; nenhum erro permite ignorar a confiança TLS.
 Evidência: [recuperação do gate compartilhado](../homologacao/vega-tls-shared-gate-20261124.md).
 
+O acesso ao kit privado usa também a linhagem existente de `pagamentopalf.site`.
+O mesmo agendamento mantém os dois destinos. A operação `renew_tls` com destino
+`public_payments` atua somente na linhagem do host de pagamentos, preserva o nome
+`www` e verifica externamente a página privada. A manutenção usa a fila do
+publicador e apenas recarrega o TLS. [Matriz](../homologacao/continuidade-kit-privado-capella-4057.md).
+
 ### Intervenções autorizadas e versão em homologação
 
 Antes de uma intervenção autorizada em um serviço publicado, usar o coordenador

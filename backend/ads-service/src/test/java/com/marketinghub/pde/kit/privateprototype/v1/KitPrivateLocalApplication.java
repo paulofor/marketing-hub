@@ -5,6 +5,8 @@ import static org.mockito.Mockito.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.marketinghub.agenttask.AgentTaskFunctionalSnapshot;
 import com.marketinghub.businessprocess.BusinessProcessDefinition;
+import com.marketinghub.businessprocess.automation.v1.ProcessRunEvent;
+import com.marketinghub.businessprocess.automation.v1.service.continuity.ProcessVersionContinuityLookup;
 import com.marketinghub.businessprocesschain.BusinessProcessChainDefinition;
 import com.marketinghub.businessprocesschain.BusinessProcessChainItem;
 import com.marketinghub.businessprocesschain.learningcycle.v1.LearningSalesCycle;
@@ -14,6 +16,7 @@ import com.marketinghub.repository.jpa.agenttask.AgentTaskRepository;
 import com.marketinghub.repository.jpa.businessprocesschain.BusinessProcessChainDefinitionRepository;
 import com.marketinghub.repository.jpa.kit.*;
 import com.marketinghub.repository.jpa.learningcycle.LearningSalesCycleRepository;
+import com.marketinghub.repository.jpa.processautomation.ProcessRunEventRepository;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.*;
@@ -256,31 +259,51 @@ public class KitPrivateLocalApplication {
                               + architecture
                               + "}"));
             });
-    when(tasks.findFunctionalSnapshotsByProcessSince(eq(8117L), anyString(), any(Instant.class)))
+    var events = mock(ProcessRunEventRepository.class);
+    for (long identity : List.of(37L, 48L)) {
+      var receipt = new ProcessRunEvent();
+      receipt.setDetailsJson(
+          """
+          {"binding":{"sourceProcessId":8117,"targetProcessId":8127,"successorRunId":8104,"chainId":8026}}
+          """);
+      when(events.continuations(
+              8000L + identity, 7000L + identity, "experiment:" + (9000L + identity)))
+          .thenReturn(List.of(receipt));
+    }
+    when(tasks.findFunctionalSnapshotsByProcessSince(
+            longThat(id -> id == 8117L || id == 8127L), anyString(), any(Instant.class)))
         .thenAnswer(
             a ->
                 architectures.containsKey(a.<String>getArgument(1))
+                        && a.<Long>getArgument(0)
+                            == (Set.of("experiment:9037", "experiment:9048")
+                                    .contains(a.<String>getArgument(1))
+                                ? 8127L
+                                : 8117L)
                     ? List.of(
                         snapshot(
                             101L,
-                            8117L,
+                            a.getArgument(0),
                             "pde-construction-approval",
                             "journey",
                             "{\"decision\":\"READY\"}"),
                         snapshot(
                             102L,
-                            8117L,
+                            a.getArgument(0),
                             "pde-construction-approval",
                             "deliverables",
                             "{\"decision\":\"READY\"}"),
                         snapshot(
                             103L,
-                            8117L,
+                            a.getArgument(0),
                             "pde-construction-approval",
                             "access",
                             "{\"decision\":\"READY\"}"))
                     : List.of());
-    var c = new KitPrototypeCapabilities(tasks, chains, new ObjectMapper());
+    var mapper = new ObjectMapper();
+    var c =
+        new KitPrototypeCapabilities(
+            tasks, chains, mapper, new ProcessVersionContinuityLookup(events, mapper));
     ReflectionTestUtils.setField(
         c, "prototypeUrl", "http://127.0.0.1:57282/api/pde/kit/private/v1/prototype");
     return c;

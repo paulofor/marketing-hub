@@ -11949,3 +11949,23 @@ preparação e retomada concorrentes, contrato alterado, duas identidades locais
 STOP, saldo e os dois caminhos anteriores. Hipótese a medir após adoção:
 reduzir o tempo entre aceite da arquitetura e início da primeira atividade
 sem repetir tarefas de planejamento. Nenhuma evidência de ganho comercial.
+
+### Recorrência na primeira construção adotada — Capella, 29/11/2026
+
+O recibo 9248 da execução 104 preservava a cadeia 27 (definição 117) e adotava a
+definição 127. As tarefas 932–935 concluíram os contratos na 127, mas o kit consultava
+a 117. O serviço de capacidades usa a mesma resolução de recibo do painel e o ciclo
+mostra Dédalo como responsável por suprir a prova que Psique aguarda. A regressão
+verifica outra identidade, o caminho histórico, a ausência de recibo válido e uma
+tentativa posterior bloqueada. O harness privado exercita a composição editorial
+com o mesmo recibo em duas identidades. [Matriz e limites](../homologacao/continuidade-kit-privado-capella-4057.md).
+
+A validação do PR também reproduziu `LOOP-PDE-REVISAO-MANIFESTO-GLOBAL-MUTAVEL`:
+Mira tinha três fontes compartilhadas versionadas na v92. A regressão confirmou
+que uma prova já registrada mantém a revisão com Psique. A atestação de
+compatibilidade v93 registra as três fontes validadas e preserva a v92.
+
+A mesma entrega reproduziu uma falha independente de CI. O gate do PDE dependia
+de um build diário de FFmpeg removido pelo fornecedor. O instalador usa agora a
+edição mensal com hash fixado e teste real do SVG, sem regerar ativos publicados.
+[Retenção e verificação](../homologacao/pde-ci-ffmpeg-retencao-mensal-20261129.md).

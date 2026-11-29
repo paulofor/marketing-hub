@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Confirma confiança, nomes e validade do certificado servido nas superfícies PDE mantidas pelo pipeline."""
+"""Confirma confiança, nomes e validade do certificado servido nas superfícies mantidas pelo pipeline."""
 
 import argparse
 import json
@@ -30,6 +30,8 @@ def profile_hosts(profile):
         return clubemusa
     if profile == "kit_whatsapp":
         return kit
+    if profile == "public_payments":
+        return ["pagamentopalf.site", "www.pagamentopalf.site"]
     if profile == "all":
         return clubemusa + kit
     raise ValueError("Perfil TLS fora do escopo autorizado")
@@ -37,6 +39,6 @@ def profile_hosts(profile):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profile", choices=("clubemusa", "kit_whatsapp", "all"), default="clubemusa")
+    parser.add_argument("--profile", choices=("clubemusa", "kit_whatsapp", "all", "public_payments"), default="clubemusa")
     names = profile_hosts(parser.parse_args().profile)
     print(json.dumps([check(host) for host in names], indent=2))

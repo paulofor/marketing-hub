@@ -19,6 +19,8 @@ final class BpmScenarioModelFixture {
       long evidenceId)
       throws Exception {
     var result = json.createObjectNode();
+    result.put(
+        "humanSummary", "A verificação automatizada local confirmou o percurso e suas evidências.");
     result.put("contractVersion", "PDE_PSIQUE_AGENT_SCENARIO_V1");
     result.put("decision", "APPROVED");
     result.put("scenarioCode", scenario);
@@ -99,7 +101,8 @@ final class BpmScenarioModelFixture {
                     row[field]=dict(score=4,evidence='Pixels da fixture local; interpretação simulada para o contrato.')
                 assessments.append(row)
             result['visualQuality']=dict(contractVersion='PDE_KIT_PREMIUM_VISUAL_V1',assessments=assessments)
-        assert set(result)==set(schema['properties'])
+        expected=set(schema['properties'])
+        assert set(result)==expected, f"Fixture incompatível: ausentes={expected-set(result)}, extras={set(result)-expected}"
         for field in ('sideEffects','experienceAssessment','checks','visualAudit'):
             assert set(result[field])==set(schema['properties'][field]['required'])
         pathlib.Path(sys.argv[sys.argv.index('--output-last-message')+1]).write_text(json.dumps(result))

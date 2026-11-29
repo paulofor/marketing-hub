@@ -161,3 +161,11 @@ A memória reutilizável é preservar revisão, fonte e lacunas, sem confundir r
 com estado atual. Contrato, alternativas, matriz e limites em
 [`fichas-v1.md`](../homologacao/fichas-v1.md). A homologação usa dependências simuladas;
 ativação produtiva não faz parte deste piloto.
+
+## 29/11/2026 — Passagem de Capella para a homologação técnica
+
+O ciclo 20 de Capella chegou ao Processo 3 v12 com os contratos de construção concluídos.
+O kit ainda procurava a versão histórica da cadeia, embora a execução estivesse na versão
+adotada. A correção reaproveita o recibo da passagem para disponibilizar o acesso privado e
+indica Dédalo como responsável pela prova antes da revisão de Psique. A homologação continua
+vinculada à mesma candidata e aos seus próprios pacotes. [Matriz de verificação](../homologacao/continuidade-kit-privado-capella-4057.md).

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Renova uma linhagem PDE existente e recarrega somente seu certificado no proxy compartilhado.
+# Renova uma linhagem existente e recarrega somente seu certificado no proxy compartilhado.
 set -euo pipefail
 
 DEPLOY_DIR="${DEPLOY_DIR:-/root/lead-portal-payments-service}"
 CERT_ROOT="${CERT_ROOT:-/etc/letsencrypt}"
 CERT_LOG_DIR="${CERT_LOG_DIR:-/var/log/letsencrypt}"
 TLS_LOCK="${TLS_LOCK:-/tmp/clubemusa-certbot-renew.lock}"
-[[ "$#" -le 1 ]] || { echo 'Uso: renew-clubemusa-tls.sh [clubemusa|kit_whatsapp]' >&2; exit 2; }
+[[ "$#" -le 1 ]] || { echo 'Uso: renew-clubemusa-tls.sh [clubemusa|kit_whatsapp|public_payments]' >&2; exit 2; }
 PROFILE="${1:-clubemusa}"
 case "${PROFILE}" in
   clubemusa)
@@ -18,6 +18,11 @@ case "${PROFILE}" in
     DOMAIN=kit-whatsapp-pronto.digicomdigital.com.br
     DOMAIN_PATTERN='^(www\.)?kit-whatsapp-pronto\.digicomdigital\.com\.br$'
     MIN_DOMAINS=1
+    ;;
+  public_payments)
+    DOMAIN=pagamentopalf.site
+    DOMAIN_PATTERN='^(www\.)?pagamentopalf\.site$'
+    MIN_DOMAINS=2
     ;;
   *) echo 'Perfil TLS fora do escopo autorizado.' >&2; exit 2 ;;
 esac
@@ -43,7 +48,7 @@ mapfile -t domains < <(openssl x509 -in "${CERT_FILE}" -noout -ext subjectAltNam
   | grep -oE 'DNS:[^,[:space:]]+' | cut -d: -f2)
 [[ "${#domains[@]}" -ge "${MIN_DOMAINS}" ]]
 printf '%s\n' "${domains[@]}" | grep -Fxq "${DOMAIN}"
-if [[ "${PROFILE}" == clubemusa ]]; then
+if [[ "${PROFILE}" == clubemusa || "${PROFILE}" == public_payments ]]; then
   printf '%s\n' "${domains[@]}" | grep -Fxq "www.${DOMAIN}"
 fi
 for domain in "${domains[@]}"; do

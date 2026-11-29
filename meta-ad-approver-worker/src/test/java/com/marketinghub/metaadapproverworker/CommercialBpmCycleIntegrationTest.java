@@ -102,8 +102,11 @@ class CommercialBpmCycleIntegrationTest {
                 "validationPolicy",
                 Map.of("mode", "AGENT_VALIDATION", "humanReadingsRequired", false)));
     var expected = json.createObjectNode();
+    expected.put(
+        "humanSummary", "A revisão simulada confirmou a integridade das provas do teste local.");
     expected.put("contractVersion", "PDE_TEMIS_AGENT_VALIDATION_V1");
     expected.put("decision", "APPROVED");
+    expected.put("remediationKind", "NONE");
     expected.put(
         "commercialRationale",
         "Parecer simulado sobre provas locais reais, sem alegação humana ou venda.");
@@ -150,6 +153,7 @@ class CommercialBpmCycleIntegrationTest {
         (root/'prompt.txt').write_text(prompt)
         schema=json.loads(pathlib.Path(sys.argv[sys.argv.index('--output-schema')+1]).read_text())
         expected=json.loads((root/'expected.json').read_text())
+        assert set(schema['required'])<=set(expected)<=set(schema['properties'])
         revision=(root/'expected-revision.txt').read_text()
         assert re.fullmatch(schema['properties']['sourceReference']['pattern'],expected['sourceReference'])
         assert 'versionedArtifactEvidence' not in prompt

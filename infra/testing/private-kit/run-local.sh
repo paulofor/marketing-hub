@@ -146,9 +146,10 @@ cat >"$round_dir/beauty-input.json" <<'JSON'
 JSON
 if [[ "${KIT_TEST_REFERENCE:-false}" == true ]]; then
   python3 - "$round_dir/beauty-input.json" <<'PYREFERENCE'
-import json,pathlib,sys
+import json,os,pathlib,sys
 path=pathlib.Path(sys.argv[1]);value=json.loads(path.read_text())
-value.update(profileCode='beauty-v2',specialtyCode='nails-v2')
+version=os.environ.get('KIT_TEST_REFERENCE_VERSION','2')
+value.update(profileCode=f'beauty-v{version}',specialtyCode=f'nails-v{version}')
 path.write_text(json.dumps(value))
 PYREFERENCE
 fi

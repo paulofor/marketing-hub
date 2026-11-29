@@ -3,6 +3,7 @@ package com.marketinghub.pde.kit.privateprototype.v1.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.marketinghub.agenttask.AgentTaskFunctionalSnapshot;
+import com.marketinghub.businessprocess.automation.v1.service.continuity.ProcessVersionContinuityLookup;
 import com.marketinghub.businessprocesschain.learningcycle.v1.LearningSalesCycle;
 import com.marketinghub.businessprocesschain.learningcycle.v1.service.LearningCycleRules;
 import com.marketinghub.pde.kit.privateprototype.v1.service.contract.KitPrivateContract.Capability;
@@ -24,6 +25,7 @@ public class KitPrototypeCapabilities {
   private final AgentTaskRepository tasks;
   private final BusinessProcessChainDefinitionRepository chains;
   private final ObjectMapper json;
+  private final ProcessVersionContinuityLookup continuity;
 
   @org.springframework.beans.factory.annotation.Autowired(required = false)
   private KitImplementationBinding implementationBinding;
@@ -32,7 +34,7 @@ public class KitPrototypeCapabilities {
       "${pde.kit.private-prototype-url:https://pagamentopalf.site/mh-api/pde/kit/private/v1/prototype}")
   private String prototypeUrl;
 
-  /** Mantém a capacidade nas etapas privadas, incluindo vídeo, com contratos do mesmo ciclo. */
+  /** Reconhece contratos da construção adotada no ciclo, sem alterar a cadeia histórica. */
   public Capability resolve(LearningSalesCycle cycle) {
     if (cycle.isBaseline()
         || !"OPEN".equals(cycle.getStatus())
@@ -55,9 +57,13 @@ public class KitPrototypeCapabilities {
               .filter(p -> "pde-construction-approval".equals(p.getProcessCode()))
               .findFirst()
               .orElseThrow();
+      var reference = "experiment:" + cycle.getExperimentId();
+      var constructionId =
+          continuity.effective(
+              cycle.getProductId(), cycle.getId(), reference, construction.getId());
       var designed =
           tasks.findFunctionalSnapshotsByProcessSince(
-              construction.getId(), "experiment:" + cycle.getExperimentId(), cycle.getCreatedAt());
+              constructionId, reference, cycle.getCreatedAt());
       for (String stage : List.of("journey", "deliverables", "access")) {
         var task = latest(designed, stage);
         if (task == null
@@ -69,7 +75,7 @@ public class KitPrototypeCapabilities {
       var architecture =
           latest(
               tasks.findFunctionalSnapshotsByProcessSince(
-                  planning.getId(), "experiment:" + cycle.getExperimentId(), cycle.getCreatedAt()),
+                  planning.getId(), reference, cycle.getCreatedAt()),
               "productArchitecture");
       if (architecture == null || !"COMPLETED".equals(architecture.status()))
         return unavailable("Arquitetura aprovada indisponível.");

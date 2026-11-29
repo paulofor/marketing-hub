@@ -39,10 +39,7 @@ public class LearningCycleValueFlowProjection {
   private final LearningCycleDecisionProposalRepository proposals;
   private static final Set<String> ACTIVE = Set.of("PENDING", "RUNNING", "IN_PROGRESS", "QUEUED");
 
-  /**
-   * Resolve atividade, pausa, teto, aceite das peças e decisão de aprendizado sem autorizar consumo
-   * pela leitura.
-   */
+  /** Projeta a pendência de implementação, a atividade que a aguarda e as decisões do ciclo. */
   public LearningCycleValueFlow resolve(
       LearningSalesCycle cycle, LearningCycleProcessContext.Work work) {
     var capability = capabilities.resolve(cycle);
@@ -105,8 +102,14 @@ public class LearningCycleValueFlowProjection {
                                 && manifest.path("files").size() == 36)
                     .count()
             : (int) compositions.stream().filter(c -> "READY".equals(c.getStatus())).count();
+    boolean waitingForImplementation =
+        work != null
+            && "technicalHomologation".equals(work.activityId())
+            && Set.of("NOT_STARTED", "WAITING_INPUT", "BLOCKED").contains(work.state());
     boolean implementationPending =
-        "OPEN".equals(cycle.getStatus()) && capability.available() && !registered;
+        "OPEN".equals(cycle.getStatus())
+            && !registered
+            && (capability.available() || waitingForImplementation);
     boolean videoBrief =
         !paused
             && work == null
@@ -135,7 +138,7 @@ public class LearningCycleValueFlowProjection {
                             ? "A implementação privada está em composição."
                             : ready > 0
                                 ? "O pacote está utilizável; a prova da versão aguarda registro para homologação."
-                                : "Os contratos estão prontos; falta comprovar a implementação privada.")
+                                : "Para iniciar a homologação, falta comprovar a implementação privada.")
                         : registered && work != null
                             ? "A versão privada está registrada e aguarda a entrega de "
                                 + work.responsible()
@@ -158,7 +161,9 @@ public class LearningCycleValueFlowProjection {
                 : review != null
                     ? review.blocker()
                     : implementationPending
-                        ? "A versão precisa comprovar uso, arquivos íntegros, recuperação e isolamento antes da revisão independente."
+                        ? capability.available()
+                            ? "A versão precisa comprovar uso, arquivos íntegros, recuperação e isolamento antes da revisão independente."
+                            : work.reason()
                         : work != null
                             ? work.reason()
                             : "AUTHORIZATION".equals(cycle.getStage())
@@ -293,7 +298,9 @@ public class LearningCycleValueFlowProjection {
                 : review != null
                     ? review.responsible()
                     : implementationPending
-                        ? "Dédalo · compositor de kits"
+                        ? capability.available()
+                            ? "Dédalo · compositor de kits"
+                            : "Dédalo · implementação privada"
                         : work == null ? "Marketing Hub" : work.responsible(),
         videoBrief
             ? "Apolo · produção após briefing e avaliação de Plutus"

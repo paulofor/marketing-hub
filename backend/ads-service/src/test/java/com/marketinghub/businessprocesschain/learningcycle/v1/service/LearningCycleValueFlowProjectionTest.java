@@ -599,6 +599,21 @@ class LearningCycleValueFlowProjectionTest {
         .contains("não comprova implementação");
   }
 
+  /** Mantém Dédalo como responsável mesmo quando o compositor ainda está indisponível. */
+  @Test
+  void unavailableImplementationDoesNotAssignTheBlockerToPsique() {
+    var cycle = fixture();
+    when(capabilities.resolve(cycle))
+        .thenReturn(new Capability(false, null, "Contrato indisponível.", null));
+    var flow = projection.resolve(cycle, work());
+    assertThat(flow.resolvingResponsible()).startsWith("Dédalo");
+    assertThat(flow.awaitingResponsible()).isEqualTo("Psique");
+    assertThat(flow.decisionNeeded()).isFalse();
+    assertThat(flow.prototypeRegistered()).isFalse();
+    assertThat(flow.readyPackages()).isZero();
+    assertThat(flow.saleBlocker()).isEqualTo(work().reason());
+  }
+
   /**
    * O relógio de espera usa a entrega do pacote mais recente, sem manter a data da especificação
    * anterior.

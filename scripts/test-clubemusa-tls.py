@@ -82,6 +82,7 @@ class Certificates(unittest.TestCase):
                           "[subject]\ncommonName=supplied\n")
         names = "clubemusa.com.br,DNS:www.clubemusa.com.br,DNS:v5.clubemusa.com.br,DNS:v10.clubemusa.com.br"
         kit = "kit-whatsapp-pronto.digicomdigital.com.br"
+        payments = "pagamentopalf.site,DNS:www.pagamentopalf.site"
         now = datetime.now(timezone.utc)
         for name, days, domains in (("valid", 28, names), ("expired", -1, names),
                                     ("short", 3, names), ("other", 28, "alcyone.example.test"),
@@ -89,7 +90,9 @@ class Certificates(unittest.TestCase):
                                     ("localhost", 28, "localhost"), ("localhost-expired", -1, "localhost"),
                                     ("localhost-short", 3, "localhost"),
                                     ("kit-valid", 28, kit), ("kit-expired", -1, kit),
-                                    ("kit-short", 3, kit), ("kit-missing", 28, "www." + kit)):
+                                    ("kit-short", 3, kit), ("kit-missing", 28, "www." + kit),
+                                    ("payments-valid", 28, payments), ("payments-expired", -1, payments),
+                                    ("payments-short", 3, payments), ("payments-missing", 28, "pagamentopalf.site")):
             ext = cls.ca_root / f"{name}.ext"
             ext.write_text(f"[leaf]\nsubjectAltName=DNS:{domains}\nbasicConstraints=critical,CA:FALSE\n"
                            "keyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n"
@@ -112,6 +115,7 @@ class Renewal(Certificates):
     PROFILE = "clubemusa"
     DOMAIN = "clubemusa.com.br"
     PREFIX = ""
+    EXPECTED_CHALLENGES = 4
 
     def certificate(self, name):
         """Seleciona o certificado da própria linhagem de teste."""
@@ -162,7 +166,7 @@ class Renewal(Certificates):
         self.assertNotIn("--force-renewal", container)
         self.assertNotIn("--privileged", container)
         self.assertNotIn("/var/run/docker.sock", " ".join(container))
-        self.assertEqual(4 if self.PROFILE == "clubemusa" else 1, len([c for c in calls if c[0] == "curl"]))
+        self.assertEqual(self.EXPECTED_CHALLENGES, len([c for c in calls if c[0] == "curl"]))
         self.assertIn(["docker", "exec", "-e", f"SSL_DOMAINS={self.DOMAIN}",
                        "lead-portal-payments-service-proxy-1", "sh", "/docker-entrypoint.d/40-ensure-certs.sh"], calls)
         self.assertEqual([], list((self.root / "deploy/docker/proxy/html/.well-known/acme-challenge").iterdir()))
@@ -216,6 +220,16 @@ class KitRenewal(Renewal):
     PROFILE = "kit_whatsapp"
     DOMAIN = "kit-whatsapp-pronto.digicomdigital.com.br"
     PREFIX = "kit-"
+    EXPECTED_CHALLENGES = 1
+
+
+class PublicPaymentsRenewal(Renewal):
+    """Preserva os dois nomes do certificado utilizado pelo kit privado."""
+
+    PROFILE = "public_payments"
+    DOMAIN = "pagamentopalf.site"
+    PREFIX = "payments-"
+    EXPECTED_CHALLENGES = 2
 
 
 class ExternalTLS(Certificates):
@@ -271,12 +285,13 @@ class ExternalTLS(Certificates):
 class Workflow(unittest.TestCase):
     """Confere acionamento e isolamento da manutenção sem desabilitar os gates existentes."""
 
-    def test_profiles_keep_previous_hosts_and_add_only_the_existing_kit(self):
+    def test_profiles_preserve_pde_hosts_and_select_public_payments_separately(self):
         musa = tls.profile_hosts("clubemusa")
         kit = tls.profile_hosts("kit_whatsapp")
         self.assertEqual(["kit-whatsapp-pronto.digicomdigital.com.br"], kit)
         self.assertEqual(10, len(musa))
         self.assertEqual(musa + kit, tls.profile_hosts("all"))
+        self.assertEqual(["pagamentopalf.site", "www.pagamentopalf.site"], tls.profile_hosts("public_payments"))
         with self.assertRaises(ValueError):
             tls.profile_hosts("another_product")
         rejected = subprocess.run(["bash", str(SCRIPT), "another_product"], capture_output=True)
@@ -288,8 +303,11 @@ class Workflow(unittest.TestCase):
         job = source.split("  renew-tls:\n")[1].split("  deploy:\n")[0]
         for fragment in ("github.ref == 'refs/heads/main'", "inputs.operation == 'renew_tls'",
                          "group: deploy-vps-163-245-200-7", "cancel-in-progress: false",
-                         "python3 scripts/check-clubemusa-tls.py --profile all",
-                         "for profile in clubemusa kit_whatsapp", 'bash -s -- "$profile"'):
+                         'fromJSON(\'["pde","public_payments"]\')', "inputs.deployment_target",
+                         "matrix.target == 'public_payments' && '191.252.102.54' || '163.245.200.7'",
+                         'python3 scripts/check-clubemusa-tls.py --profile "$TLS_CHECK_PROFILE"',
+                         "for profile in ${TLS_PROFILES}", 'bash -s -- "$profile"',
+                         "https://pagamentopalf.site/mh-api/pde/kit/private/v1/prototype"):
             self.assertIn(fragment, job)
         for forbidden in ("docker compose", "rsync", "Publish service", "StrictHostKeyChecking=no"):
             self.assertNotIn(forbidden, job)

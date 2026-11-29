@@ -116,6 +116,13 @@
     ".local/vega-930/tls-operation-contract-final.log",
     "artifacts/first-construction-continuity",
     ".codex/expectation-evidence",
-    ".local/fichas-evidence"
+    ".local/fichas-evidence",
+    ".local/continuity-4057/tls.log",
+    ".local/continuity-4057/contratos.log",
+    ".local/continuity-4057/browser.log",
+    ".local/continuity-4057/beauty-report.json",
+    ".local/continuity-4057/beauty-coverage/report.json",
+    ".local/continuity-4057/beauty-captures",
+    ".local/continuity-4057/production"
   ]
 }

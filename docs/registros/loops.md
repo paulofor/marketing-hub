@@ -11949,3 +11949,13 @@ preparação e retomada concorrentes, contrato alterado, duas identidades locais
 STOP, saldo e os dois caminhos anteriores. Hipótese a medir após adoção:
 reduzir o tempo entre aceite da arquitetura e início da primeira atividade
 sem repetir tarefas de planejamento. Nenhuma evidência de ganho comercial.
+
+### Recorrência na primeira construção adotada — Capella, 29/11/2026
+
+O recibo 9248 da execução 104 preservava a cadeia 27 (definição 117) e adotava a
+definição 127. As tarefas 932–935 concluíram os contratos na 127, mas o kit consultava
+a 117. O serviço de capacidades usa a mesma resolução de recibo do painel e o ciclo
+mostra Dédalo como responsável por suprir a prova que Psique aguarda. A regressão
+verifica outra identidade, o caminho histórico, a ausência de recibo válido e uma
+tentativa posterior bloqueada. O harness privado exercita a composição editorial
+com o mesmo recibo em duas identidades. [Matriz e limites](../homologacao/continuidade-kit-privado-capella-4057.md).

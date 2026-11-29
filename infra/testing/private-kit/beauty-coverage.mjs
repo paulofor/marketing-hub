@@ -7,8 +7,8 @@ const root='http://127.0.0.1:57282/api/pde/kit/private/v1';
 if(process.env.PDE_INTERNAL_API_TOKEN!=='kit-local-internal-only')throw new Error('Apenas homologação local.');
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
 const results=[];
-const family=process.env.KIT_TEST_REFERENCE==='true'?'beauty-v2':'beauty-v1';
-const suffix=family.endsWith('v2')?'v2':'v1';
+const suffix=process.env.KIT_TEST_REFERENCE==='true'? `v${process.env.KIT_TEST_REFERENCE_VERSION || '2'}`:'v1';
+const family=`beauty-${suffix}`;
 await mkdir(process.argv[2],{recursive:true});
 async function api(path,method,body,session){
  const r=await fetch(root+path,{method,headers:{'Content-Type':'application/json',...(session?{'X-Kit-Session':session}:{'X-PDE-Internal-Token':process.env.PDE_INTERNAL_API_TOKEN})},body:body?JSON.stringify(body):undefined});
@@ -47,7 +47,7 @@ try {
    assert.equal(session.input.specialtyCode,specialty);assert.equal(session.manifest.files.length,36);
    assert.ok(session.firstApplication.caption.includes(services));
    assert.equal(session.manifest.commercialEvidenceEligible,false);
-   if(suffix==='v2'){
+   if(suffix!=='v1'){
     assert.equal(session.manifest.visualReferences.profileCode,specialty);
     assert.equal(session.manifest.visualReferences.assets.length,5);
     assert.equal(session.manifest.visualReferences.commercialApproval,false);

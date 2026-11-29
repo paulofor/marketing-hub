@@ -6,21 +6,70 @@ import static org.mockito.Mockito.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.marketinghub.agenttask.AgentTaskFunctionalSnapshot;
 import com.marketinghub.businessprocess.BusinessProcessDefinition;
+import com.marketinghub.businessprocess.automation.v1.ProcessRunEvent;
+import com.marketinghub.businessprocess.automation.v1.service.continuity.ProcessVersionContinuityLookup;
 import com.marketinghub.businessprocesschain.*;
 import com.marketinghub.businessprocesschain.learningcycle.v1.LearningSalesCycle;
 import com.marketinghub.pde.kit.privateprototype.v1.service.KitPrototypeCapabilities;
 import com.marketinghub.repository.jpa.agenttask.AgentTaskRepository;
 import com.marketinghub.repository.jpa.businessprocesschain.BusinessProcessChainDefinitionRepository;
+import com.marketinghub.repository.jpa.processautomation.ProcessRunEventRepository;
 import java.time.Instant;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Responsabilidade: impedir implementação por nome/ID ou reaproveitamento de contrato bloqueado.
  */
 class KitPrototypeCapabilitiesTest {
+  /** Exige recibo no ciclo correto, lê a versão adotada e respeita novo bloqueio de Dédalo. */
+  @ParameterizedTest
+  @CsvSource({
+    "7,20,113,127,beauty-v3,true,false,true",
+    "707,820,913,927,barber-v1,true,false,true",
+    "7,20,113,127,beauty-v3,true,true,false",
+    "707,820,913,927,barber-v1,false,false,false"
+  })
+  void recognizesOnlyAdoptedConstructionInTheSameCycle(
+      long product,
+      long cycle,
+      long experiment,
+      long adopted,
+      String profile,
+      boolean sameCycle,
+      boolean blocked,
+      boolean available) {
+    var events = mock(ProcessRunEventRepository.class);
+    var receipt = new ProcessRunEvent();
+    receipt.setDetailsJson(
+        """
+        {"binding":{"sourceProcessId":117,"targetProcessId":%d,"successorRunId":104,"chainId":26}}
+        """
+            .formatted(adopted));
+    when(events.continuations(product, sameCycle ? cycle : cycle + 1, "experiment:" + experiment))
+        .thenReturn(List.of(receipt));
+    var result =
+        resolve(
+            product,
+            cycle,
+            profile,
+            "",
+            "",
+            blocked,
+            "ADJUSTMENT",
+            "OPEN",
+            false,
+            null,
+            experiment,
+            adopted,
+            events);
+    assertThat(result.available()).isEqualTo(available);
+    assertThat(result.profileCode()).isEqualTo(available ? profile : null);
+  }
+
   /** Aceita o alias explícito do caso original e outro perfil em contexto diferente. */
   @Test
   void acceptsExplicitProfilesWithoutNameOrIdExceptions() {
@@ -254,12 +303,45 @@ class KitPrototypeCapabilitiesTest {
           String status,
           boolean baseline,
           com.fasterxml.jackson.databind.JsonNode fixtures) {
+    return resolve(
+        productId,
+        cycleId,
+        profile,
+        format,
+        explicit,
+        blocked,
+        stage,
+        status,
+        baseline,
+        fixtures,
+        900L + cycleId,
+        117L,
+        mock(ProcessRunEventRepository.class));
+  }
+
+  /** Separa o recibo e a definição dos contratos para testar escopo, continuidade e histórico. */
+  private com.marketinghub.pde.kit.privateprototype.v1.service.contract.KitPrivateContract
+          .Capability
+      resolve(
+          long productId,
+          long cycleId,
+          String profile,
+          String format,
+          String explicit,
+          boolean blocked,
+          String stage,
+          String status,
+          boolean baseline,
+          com.fasterxml.jackson.databind.JsonNode fixtures,
+          long experimentId,
+          long constructionId,
+          ProcessRunEventRepository events) {
     var tasks = mock(AgentTaskRepository.class);
     var chains = mock(BusinessProcessChainDefinitionRepository.class);
     var cycle = new LearningSalesCycle();
     cycle.setId(cycleId);
     cycle.setProductId(productId);
-    cycle.setExperimentId(900L + cycleId);
+    cycle.setExperimentId(experimentId);
     cycle.setChainDefinitionId(26L);
     cycle.setCreatedAt(Instant.EPOCH);
     cycle.setStage(stage);
@@ -283,7 +365,7 @@ class KitPrototypeCapabilitiesTest {
       designed.add(
           new AgentTaskFunctionalSnapshot(
               (long) designed.size() + 1,
-              117L,
+              constructionId,
               "pde-construction-approval",
               activity,
               "landing-generator",
@@ -295,7 +377,7 @@ class KitPrototypeCapabilitiesTest {
       designed.add(
           new AgentTaskFunctionalSnapshot(
               99L,
-              117L,
+              constructionId,
               "pde-construction-approval",
               "access",
               "landing-generator",
@@ -304,7 +386,7 @@ class KitPrototypeCapabilitiesTest {
               null,
               "{\"decision\":\"BLOCKED\"}"));
     String ref = "experiment:" + cycle.getExperimentId();
-    when(tasks.findFunctionalSnapshotsByProcessSince(117L, ref, Instant.EPOCH))
+    when(tasks.findFunctionalSnapshotsByProcessSince(constructionId, ref, Instant.EPOCH))
         .thenReturn(designed);
     when(tasks.findFunctionalSnapshotsByProcessSince(116L, ref, Instant.EPOCH))
         .thenReturn(
@@ -330,9 +412,13 @@ class KitPrototypeCapabilitiesTest {
                                 .put("kitProfileCode", explicit)
                                 .set("staticResultFixtures", fixtures))
                         .toString())));
-    var result = new KitPrototypeCapabilities(tasks, chains, new ObjectMapper()).resolve(cycle);
+    var mapper = new ObjectMapper();
+    var result =
+        new KitPrototypeCapabilities(
+                tasks, chains, mapper, new ProcessVersionContinuityLookup(events, mapper))
+            .resolve(cycle);
     if (result.available() || blocked) {
-      verify(tasks).findFunctionalSnapshotsByProcessSince(117L, ref, Instant.EPOCH);
+      verify(tasks).findFunctionalSnapshotsByProcessSince(constructionId, ref, Instant.EPOCH);
     }
     if (baseline
         || !"OPEN".equals(status)

@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-mundo-agente-simulacao-fisica-2026-11",
+  "title": "Mundo — agente, física executável e vídeo generativo",
+  "finding": "Artigo submetido em 27/11 e listado em 30/11; código Apache 2.0 e arquivo LoRA de 2,39 GB disponíveis. Em benchmark dos autores, IoU de trajetória 0,83 e erro de 12,7 px contra 0,29 e 93,9 px do H3 condicionado por texto.",
+  "mechanism": "Agente visual com Codex reconstrói e refina objetos em 3D; MuJoCo calcula movimentos e contatos; MiniMax H3 Ref2VA com LoRA renderiza a sequência mantendo referências visuais.",
+  "commercialApplication": "Produzir cenas de demonstração de produtos, animações e efeitos visuais com trajetória, câmera e propriedades físicas controláveis.",
+  "evidenceStrength": "Preprint, código e pesos de adaptação listados; métricas experimentais dos autores e demonstrações.",
+  "experimentHypothesis": "Avaliar 20 cenas com parâmetros físicos fixos e alterações de força/fricção, comparar trajetória e identidade visual com geração por prompt; contabilizar infraestrutura e correções.",
+  "risks": "Geometria aproximada, propriedades físicas inferidas não são medições reais; renderizador caro e sujeito a erros; dependências e modelo-base sob licenças próprias.",
+  "limits": "Oito GPUs por padrão; sem serviço hospedado confirmado. LoRA Apache 2.0 não elimina obrigações da licença MiniMax H3 ou das demais dependências.",
+  "sourceTitle": "Mundo — agente, física executável e vídeo generativo",
+  "validUntil": "2027-02-28",
+  "collection": "video",
+  "publishedOn": "2026-11-30",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-11-30-mundo-agente-simulacao-fisica.md",
+  "sourceSha256": "e22f62a5d0bea561909ffc63f94c4139771ec21157b555d1d0ce26da686d3071"
+}

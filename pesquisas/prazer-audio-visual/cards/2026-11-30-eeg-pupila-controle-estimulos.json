@@ -1,0 +1,18 @@
+{
+  "cardKey": "eeg-pupila-controle-estimulos",
+  "collection": "prazer-audio-visual",
+  "title": "EEG e pupila: controle de estímulos audiovisuais",
+  "finding": "Em uma reanálise de EEG e pupila de menores de 18 anos, a dependência estatística foi maior no primeiro vídeo, rotulado negativo, que nos demais. A ordem fixa e o uso de um único clipe por condição impedem atribuir o efeito à emoção.",
+  "mechanism": "Coordenação cortical e autonômica pode refletir ativação, atenção e características físicas do vídeo; a participação noradrenérgica é hipotética.",
+  "commercialApplication": "Validar em adultos voluntários se EEG e pupila acrescentam informação além de características físicas do vídeo, antes de usar essas medidas em avaliações de criativos.",
+  "evidenceStrength": "Moderada-baixa para a diferença entre os três clipes; baixa para mecanismo, valência e transferência comercial.",
+  "publishedOn": "2026-11-30",
+  "validUntil": "2027-01-14",
+  "experimentHypothesis": "Em vários clipes por condição, com ordem balanceada e controle de duração, luz, movimento e áudio, comparar modelos físicos com modelos acrescidos de EEG/pupila para predizer agrado e ativação declarados separadamente em adultos voluntários. Reservar pessoas e clipes para teste independente.",
+  "risks": "Confundir ativação com prazer; vazamento de dados; biometria sem consentimento; extrapolar de menores a adultos ou usar sinais de menores para marketing.",
+  "limits": "97 elegíveis, apenas 23 casos completos na comparação global; um clipe por categoria, ordem fixa, durações distintas. Sem medida direta de dopamina ou prova de venda.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/prazer-audio-visual/cards/fontes/2026-11-30-eeg-pupila-controle-estimulos-v1.md",
+  "sourceTitle": "Fonte revisada v1 — EEG e pupila: controle de estímulos audiovisuais",
+  "sourceSha256": "82262e8dc90297397371cb5f25889b880d7653d8722b7f660b6e55593523bd87"
+}

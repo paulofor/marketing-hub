@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-sana25-inferencia-audiovisual-2026-11",
+  "title": "SANA-Video 2.5 — geração audiovisual acelerada por atenção híbrida",
+  "finding": "Artigo submetido em 27/11 e listado no arXiv em 30/11. Modelo 16B gera 15 s de vídeo 768p com áudio em 14,7 s (8 passos) ou 4,7 s (4 passos, Sol-Engine/MXFP8/TAEHV), em uma GB200. Pesos ainda não publicados.",
+  "mechanism": "Fluxos paralelos de vídeo (14B) e áudio (2B), atenção híbrida linear/softmax, alinhamento temporal e destilação de MiniMax H3 entre espaços latentes.",
+  "commercialApplication": "Gerar variações rápidas de tomadas publicitárias e protótipos de storyboard quando o modelo estiver disponível e a licença permitir.",
+  "evidenceStrength": "Preprint e demonstrações dos autores; benchmark de latência e métricas automáticas, sem validação independente.",
+  "experimentHypothesis": "Após liberação autorizada, comparar 4 e 8 passos com LTX-2.5 e H3 em clipes de 5, 10 e 15 s; medir latência total, sincronismo PT-BR, taxa de aprovação e custo por segundo aprovado.",
+  "risks": "Qualidade sonora e visual não uniformemente superior; desempenho em GPU de datacenter não se transfere automaticamente para hardware barato. Licença final e direitos de destilação não confirmados.",
+  "limits": "Pesquisa limitada; pesos e código específico 2.5 não confirmados, sem API comercial. Ref2AV ainda sem benchmark quantitativo e sem destilação rápida demonstrada; movimentos complexos, texto e realismo precisam melhorar.",
+  "sourceTitle": "SANA-Video 2.5 — geração audiovisual acelerada por atenção híbrida",
+  "validUntil": "2027-02-28",
+  "collection": "video",
+  "publishedOn": "2026-11-30",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-11-30-sana-video25-inferencia-audiovisual.md",
+  "sourceSha256": "88370c4fda528f0ee128a07037f6c939d5f8248e31deafc335bd25569e0ad95e"
+}

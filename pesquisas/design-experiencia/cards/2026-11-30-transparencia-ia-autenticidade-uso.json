@@ -1,0 +1,18 @@
+{
+  "cardKey": "transparencia-ia-autenticidade-intencao-uso-distintas",
+  "collection": "neuromarketing",
+  "title": "Autenticidade percebida e intenção de uso exigem métricas distintas",
+  "finding": "Em dois experimentos de conselhos (N=1.732), rotular respostas como IA reduziu a autenticidade do autor (d=-0,99) mais que a intenção de uso (d=-0,44). Em três estudos anteriores de publicidade, justificativas adicionais ao rótulo de IA não melhoraram sistematicamente a avaliação dos anúncios.",
+  "mechanism": "Hipótese: julgamentos sobre autoria e motivos da empresa podem divergir da utilidade percebida. Qualidade informacional associou-se mais fortemente à intenção de uso; não se demonstrou causalidade desse mecanismo.",
+  "commercialApplication": "Preservar identificação verdadeira de IA, priorizar informação concreta e verificável e avaliar separadamente autenticidade, utilidade e progressão no funil. Não presumir benefício de justificativas promocionais adicionais.",
+  "evidenceStrength": "Moderada para respostas declaradas: dois experimentos randomizados em preprint de novembro e três estudos de publicidade revisados por pares de agosto; não há efeito comercial observado.",
+  "publishedOn": "2026-11-30",
+  "validUntil": "2027-01-14",
+  "experimentHypothesis": "Com o mesmo criativo e disclosure adequado, testar uma explicação factual adicional versus rótulo claro sem justificativa promocional. Medir reconhecimento da origem, qualidade percebida, autenticidade, CTA, checkout e pagamentos separadamente.",
+  "risks": "Ocultar origem artificial, fabricar autoria humana, atribuir causalidade a associações ou usar intenção declarada como previsão de vendas.",
+  "limits": "Conselhos fora do contexto de compra e anúncios simulados nos EUA; sem uso efetivo, pagamentos ou medidas neurais. A transferência para produtos digitais brasileiros requer teste.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/design-experiencia/cards/fontes/2026-11-30-transparencia-ia-autenticidade-uso.md",
+  "sourceTitle": "Fonte revisada — Transparência de IA: autenticidade percebida e intenção de uso",
+  "sourceSha256": "9af0a403133e0f79cd77d523098000526ad56547f8d205964490ef1466e80e2c"
+}

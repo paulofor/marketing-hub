@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-renoise-diretor-mcp-2026-11",
+  "title": "Renoise — direção audiovisual multi-modelo e montagem por código",
+  "finding": "Comunicado de 30/11 detalha 48 modelos (22 vídeo, 18 imagem, 8 áudio), integração de MAGI-2 e Director Mode com montagem, renderização e revisão. Plataforma ativa desde março; data exata de estreia do modo não estabelecida.",
+  "mechanism": "Agente divide briefing em tomadas, usa referências persistentes, seleciona modelos e gera mídia; ambiente cloud escreve código de montagem e revisa o resultado. MCP, CLI e API integram ferramentas externas.",
+  "commercialApplication": "Automatizar publicidade e vídeos explicativos, mantendo logotipos e textos como elementos de composição determinísticos.",
+  "evidenceStrength": "Comunicado da empresa, documentação de MCP, preços e repositório oficial de plugins; sem benchmark independente.",
+  "experimentHypothesis": "Comparar um fluxo Renoise ou arquitetura equivalente com produção manual de 10 anúncios; medir tempo de edição, fidelidade de marca, custo completo e aprovação.",
+  "risks": "Dados e ativos em serviço externo; estimativa não constitui teto rígido; documentação diverge sobre edição cloud no ChatGPT. Métricas de adoção autodeclaradas e inconsistência entre título e texto.",
+  "limits": "Agente beta ativo, planos US$20/60/200 por mês; edição cobrada por uso nos planos menores, incluída no Advanced segundo comunicado. Geração cobra créditos; edição via ChatGPT não confirmada devido à divergência. Termos comerciais específicos de cada modelo devem ser revisados.",
+  "sourceTitle": "Renoise — direção audiovisual multi-modelo e montagem por código",
+  "validUntil": "2027-02-28",
+  "collection": "video",
+  "publishedOn": "2026-11-30",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-11-30-renoise-diretor-mcp.md",
+  "sourceSha256": "afadc0a1f24e5ca4768490434efdeddb65e6bbc93663af95838e3c2a0a901861"
+}

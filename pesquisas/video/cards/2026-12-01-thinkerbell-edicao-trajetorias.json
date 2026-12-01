@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-thinkerbell-edicao-trajetorias-2026-12",
+  "title": "ThinkerBell — compreensão de trajetórias antes da edição de vídeo",
+  "finding": "Preprint de 30/11: erro de trajetória conjunta câmera/objeto de 6,45 px contra 11,75 px do MotionV2V reproduzido no mesmo backbone.",
+  "mechanism": "Reasoner Molmo2-8B interpreta pontos e instruções; estados internos são acoplados ao Wan2.2-A14B.",
+  "commercialApplication": "Controle de câmera e movimento de produtos em pós-produção.",
+  "evidenceStrength": "Preprint com benchmark de 400 pares reais; sem validação independente.",
+  "experimentHypothesis": "Comparar erro de trajetória e fidelidade de identidade em cenas de produto com alterações de câmera e movimento, quando disponível.",
+  "risks": "Regiões ocultas podem ser inventadas; desempenho depende do tipo de edição; custo de geração elevado.",
+  "limits": "Pesquisa limitada; código, pesos específicos, licença e API não confirmados; 983 s por 81 quadros em H200 no teste.",
+  "sourceSha256": "78ae8e6061eee19fb3524b0676598c1ae4095bbfde31e1c89255a4b350ac70b6",
+  "sourceTitle": "ThinkerBell — compreensão de trajetórias antes da edição de vídeo",
+  "validUntil": "2027-03-01",
+  "collection": "video",
+  "publishedOn": "2026-12-01",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-12-01-thinkerbell-edicao-trajetorias.md"
+}

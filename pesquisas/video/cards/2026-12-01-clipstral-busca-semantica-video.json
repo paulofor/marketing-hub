@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-clipstral-busca-semantica-2026-12",
+  "title": "Clipstral — busca semântica de vídeo com pesos abertos",
+  "finding": "Lançado em 30/11; modelo 1,24B Apache 2.0, 1024 dimensões. Recall@1 de vídeo 64,0 contra 61,9 do Qwen 2B e 66,2 do Qwen 8B no protocolo dos autores.",
+  "mechanism": "Encoders contrastivos alinham texto, imagens e clipes de vídeo em espaço vetorial comum; encoder temporal de quatro camadas.",
+  "commercialApplication": "Biblioteca audiovisual pesquisável, seleção de referências e deduplicação para agentes de produção.",
+  "evidenceStrength": "Anúncio oficial, documentação, pesos e código acessíveis; benchmark do fabricante.",
+  "experimentHypothesis": "Indexar clipes em pgvector e comparar recall@5, latência e custo com Qwen em 100 buscas em português.",
+  "risks": "Similaridade semântica não prova qualidade, emoção ou veracidade; amostragem pode omitir eventos breves.",
+  "limits": "16 quadros por clipe nos testes; sem áudio ou geração; API hospedada específica não confirmada.",
+  "sourceSha256": "1c03d4f7845f705d0e6653226e3822582582161a9cc19a175463d42d181d39cb",
+  "sourceTitle": "Clipstral — busca semântica de vídeo com pesos abertos",
+  "validUntil": "2027-03-01",
+  "collection": "video",
+  "publishedOn": "2026-12-01",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-12-01-clipstral-busca-semantica-video.md"
+}

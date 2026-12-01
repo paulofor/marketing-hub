@@ -1,0 +1,18 @@
+{
+  "cardKey": "ia-gatekeeper-de-compra",
+  "collection": "neuromarketing",
+  "title": "IA pode mudar a escolha da loja mesmo quando o produto já foi escolhido",
+  "finding": "Na pesquisa PYMNTS com 2.387 adultos dos EUA em 27–28/11, 48% dos compradores que usaram IA relataram forte influência ou decisão da IA sobre a loja, contra 40% sobre o produto. Entre usuários intensivos, 78% compraram em lojas não habituais, contra 36% dos não usuários.",
+  "mechanism": "Hipótese: a IA pode mudar o conjunto de fornecedores considerados ao comparar adequação, preço e condições. Diferenças de orçamento e perfil podem explicar parte da associação.",
+  "commercialApplication": "Testar apresentação de oferta com preço total, entrega, devolução, adequação e evidências verificáveis, em comparação com a apresentação habitual. Medir recomendação por agentes em cenários fixos e novos clientes pagantes.",
+  "evidenceStrength": "Moderada para associação declarada; baixa para causalidade. Survey ponderado, não experimento.",
+  "publishedOn": "2026-12-01",
+  "validUntil": "2027-01-15",
+  "experimentHypothesis": "A explicitação de condições verificáveis da mesma oferta aumentará recomendações adequadas e pagamentos líquidos de novos clientes frente ao controle, sem elevar reembolsos nem CAC.",
+  "risks": "Confundir autorrelato com transação observada, manipular recomendações ou inventar avaliações; extrapolar dos EUA para o Brasil.",
+  "limits": "Não há causalidade, volume absoluto de vendas atribuíveis à IA ou resultado próprio. Subgrupos e sazonalidade limitam generalização.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/ia-aplicada/cards/fontes/2026-12-01-pymnts-escolha-loja-ia.md",
+  "sourceTitle": "PYMNTS: IA e escolha de loja na Black Friday 2026",
+  "sourceSha256": "77320b5440288ac1dab46d093bdd1e3a515228ef983056d37244de2f6d453560"
+}

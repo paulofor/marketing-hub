@@ -1,0 +1,18 @@
+{
+  "cardKey": "musica-pre-tarefa-memoria",
+  "collection": "prazer-audio-visual",
+  "title": "Música preferida antes de tarefa cognitiva",
+  "finding": "Em experimento exploratório com 30 universitários, cinco minutos de música preferida antes de uma tarefa espacial 3-back foram seguidos de respostas mais rápidas que música não preferida, sem diferença de acurácia entre as duas músicas.",
+  "mechanism": "Estado afetivo e ativação após a escuta podem favorecer prontidão sem competir acusticamente com a tarefa. Mecanismo não isolado.",
+  "commercialApplication": "Testar preparação musical opcional antes de tarefas digitais exigentes, sem música durante a execução.",
+  "evidenceStrength": "Moderada-baixa para o efeito comportamental específico; baixa para mecanismo e transferência comercial.",
+  "publishedOn": "2026-12-01",
+  "validUntil": "2027-01-15",
+  "experimentHypothesis": "Comparar música preferida opcional antes da tarefa com silêncio e música neutra, em adultos voluntários, com duração e volume confortável equivalentes e ordem contrabalanceada. Medir tempo de conclusão, erros, esforço, agrado e custo temporal total.",
+  "risks": "Confundir rapidez com melhor memória; impor música; inferir personalidade; ignorar custo temporal da preparação.",
+  "limits": "30 universitários; músicas autoescolhidas com atributos não equiparados; tarefa espacial específica; duração do efeito desconhecida. Sem medida direta de dopamina ou prova de venda.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/prazer-audio-visual/cards/fontes/2026-12-01-musica-pre-tarefa-memoria-v1.md",
+  "sourceTitle": "Fonte revisada v1 — Música preferida antes de tarefa cognitiva",
+  "sourceSha256": "4fd75e359b8c6d9666ea96b6226d1af494debe611786495668b5e4aba43f5143"
+}

@@ -1,0 +1,18 @@
+{
+  "cardKey": "expertise-humana-decisao-b2c",
+  "collection": "momentos-de-compra-b2c",
+  "title": "Evidencie expertise humana real na decisão de compra de produtos com IA",
+  "finding": "Em pesquisa Gartner divulgada em 01/12/2026 com 3.994 consumidores dos EUA, 69% declararam maior propensão a escolher marcas que valorizam expertise, criatividade e atendimento humanos em vez de depender fortemente de IA ou automação; 60% consideraram os riscos da IA superiores aos benefícios.",
+  "mechanism": "Hipótese: tornar expertise e suporte humanos verificáveis pode reduzir incerteza durante a avaliação da oferta. O levantamento não isolou o mecanismo nem demonstrou causalidade.",
+  "commercialApplication": "Testar landing pages da mesma oferta com e sem destaque verdadeiro para a expertise e o suporte humanos existentes, mantendo preço, tráfego, funcionalidades e condições de atendimento constantes.",
+  "evidenceStrength": "Pesquisa descritiva oficial com 3.994 consumidores dos EUA, ago-set/2026. Evidência de preferência declarada, não de compra observada ou impacto causal.",
+  "publishedOn": "2026-12-01",
+  "validUntil": "2027-06-01",
+  "experimentHypothesis": "Destacar expertise e suporte humanos reais poderá elevar confiança declarada e a progressão para CTA, checkout e pagamento reconciliado. Medir também satisfação e custo de suporte.",
+  "risks": "Prometer atendimento inexistente, ocultar IA relevante, generalizar atitudes de consumidores dos EUA para brasileiros ou atribuir automaticamente vendas à intervenção.",
+  "limits": "Não há resultado comercial do Marketing Hub; efeito pode variar com país, categoria e risco percebido. Não confundir preferência declarada com compra efetiva.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/gartner/cards/fontes/2026-12-01-expertise-humana-decisao-b2c.md",
+  "sourceTitle": "Fonte revisada — Expertise humana na decisão de compra B2C",
+  "sourceSha256": "6f4549eb8548fea0e86784eb6dc0ea000ba19090fd987d3daaa54f93f18063d4"
+}

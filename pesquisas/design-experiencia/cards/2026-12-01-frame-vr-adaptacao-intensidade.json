@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-adaptativo-expressao-facial-preferencia-intensidade",
+  "collection": "video",
+  "title": "Vídeo adaptativo: conferir a entrega e a preferência do espectador",
+  "finding": "Em 36 espectadores de FRAME VR, 36 de 108 escolhas adaptativas corresponderam à direção solicitada pela regra; entre leituras utilizáveis, foram 36 de 51. A adequação ajustada da intensidade não apresentou vantagem conclusiva.",
+  "mechanism": "Hipótese: movimento facial, emoção sentida e intensidade desejada são distintos; alternativas de cenas e tempo de leitura limitam a adaptação.",
+  "commercialApplication": "Planejar alternativas narrativas, verificar transições e registrar o que foi entregue; testar escolha explícita e reversível da intensidade antes de usar sinais faciais.",
+  "evidenceStrength": "Preprint exploratório intraparticipante com 36 mulheres, três filmes e headset VR; evidência técnica de entrega, benefício perceptivo inconclusivo.",
+  "publishedOn": "2026-12-01",
+  "validUntil": "2027-01-15",
+  "experimentHypothesis": "Comparar sequência fixa, escolha explícita e adaptação opcional; medir adequação declarada, compreensão, abandono e retorno voluntário.",
+  "risks": "Não inferir emoções internas ou preferência a partir do rosto. Evitar coleta biométrica sem consentimento, alternativa funcional e minimização de dados.",
+  "limits": "Amostra pequena e específica, conteúdo de nojo, dificuldades de compreensão da escala e reprodução; não comprova prazer, conversão ou vendas.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/design-experiencia/cards/fontes/2026-12-01-frame-vr-adaptacao-intensidade.md",
+  "sourceTitle": "FRAME VR — adaptar a intensidade não equivale a atender a preferência",
+  "sourceSha256": "41c68360cc7d269d26a6ef857f8499b71f9224fb3b251b0ade2c6838d5fd1170"
+}

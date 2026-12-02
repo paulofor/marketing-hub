@@ -84,3 +84,9 @@ zero falhas/erros. Evidências preservadas em artifacts/dedalo-claim.
   O advice semântico agora tem prioridade explícita; 23 testes passaram com ambos os
   tratadores, incluindo as duas rotas e os 15 cenários de worker/HTTP/persistência. A melhoria
   de harness usa o componente existente, sem nova infraestrutura ou alteração de arquitetura.
+
+## 2026-12-02 — Categoria de aplicações para gestão de redes sociais
+
+Ametista (#9) está disponível para classificar novos produtos. A busca por Instagram e a seleção
+no formulário comercial foram conferidas na plataforma. O cadastro não gerou publicações,
+gastos ou sinais de venda. [Verificação e aprendizado do catálogo](../registros/produtos.md#2026-12-02--ametista-gestão-de-redes-sociais-com-ia).

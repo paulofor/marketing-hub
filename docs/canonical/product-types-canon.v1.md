@@ -263,6 +263,8 @@ Mapa inicial aprovado em 2026-08-23:
 Adição em avaliação de 21/11/2026: `AI_DESIGNED_MANUFACTURED_PRODUCT`: **Jaspe**
 (`PROPOSED`; fabricação ainda não homologada).
 
+Em 02/12/2026, **Ametista** identifica `AI_SOCIAL_MEDIA_MANAGEMENT`.
+
 Formato de entrega, canal, ativo comercial, mecanismo técnico e nome de trabalho do produto não
 devem virar novos tipos quando puderem ser representados pelo tipo vigente, modo comercial,
 subtipo, formato ou apelido. A exceção é quando a interface com o cliente muda conjuntamente a
@@ -299,6 +301,7 @@ Tipos canonicos de produto:
 | `AI_PWA_CONSULTANT_PRODUCT` | Consultor PWA com IA | Consultoria mobile-first instalável, com experiência visual própria, fotos e memória individual. | Quando a entrega precisa de interface rica, histórico, comparação visual e autonomia maiores que o WhatsApp oferece. |
 | `EXTERNAL_MEMBERS_AREA_PRODUCT` | Area de membros externa | Acesso a conteudo, curso, comunidade ou produto protegido apos compra. | Quando a entrega exige login, progresso, acesso recorrente ou controle de assinatura. |
 | `AI_INTERACTIVE_EDUCATIONAL_EXPERIENCE` | Experiencia educacional interativa com IA | Produto educacional em missoes/cenarios/personagens com feedback de IA. | Quando o valor vem de praticar situacoes, tomar decisoes e receber avaliacao. |
+| `AI_SOCIAL_MEDIA_MANAGEMENT` | Gestão de redes sociais com IA | Operação editorial recorrente das contas do cliente. | Quando a entrega inclui calendário por perfil, aprovação das peças, publicação autorizada e acompanhamento dos resultados. |
 
 Modos comerciais transversais:
 
@@ -317,6 +320,27 @@ personalizado por sandbox` são apelidos internos de `AI_SANDBOX_CONVERSATIONAL_
 `Produto low-ticket de posts personalizados` é apelido de `LOW_TICKET_DIGITAL_PRODUCT`. Um produto
 web só usa `AI_PWA_CONSULTANT_PRODUCT` quando implementar a jornada rica e a base técnica deste
 cânone; uma landing, formulário ou chat web isolado não cria esse tipo.
+
+### Gestão de redes sociais com IA
+
+O cliente compra a gestão contínua das próprias contas. Um pacote de posts avulsos cabe em
+Quartzo ou Safira. Orientação por conversa cabe em um consultor. Ametista acrescenta a
+responsabilidade pela agenda editorial, pela autorização de uma versão para uma conta e pela
+confirmação da publicação. A definição pode ser reutilizada por outros produtos e redes.
+[Base de construção v1 do catálogo](../../config/product-types/ai-social-media-management-v1.json).
+
+O primeiro caso é um painel web para Instagram. A pessoa pode montar uma pauta, revisar
+legendas e exportar rascunhos antes de conectar a conta. Para publicar e consultar métricas,
+o produto precisa implementar a conexão oficial, obter as permissões pertinentes para uma
+conta profissional de empresa ou criador e respeitar a revogação. A documentação do provedor
+descreve as capacidades disponíveis. [API do Instagram, da Meta](https://www.postman.com/meta/instagram/collection/6yqw8pt/instagram-api).
+
+O aceite de uma publicação exige correspondência entre conta autorizada, revisão aprovada e
+identificador externo. Um retorno incerto exige conciliação antes de nova tentativa. A hipótese
+de valor é reduzir o tempo do briefing à peça aprovada e manter regularidade. Registrar custos e
+falhas por entrega. Usar compras conciliadas para avaliar contribuição comercial. A ativação do
+tipo no catálogo permite classificá-lo em novos produtos. A integração e a operação de cada
+conta dependem da construção, homologação e autorização do produto específico.
 
 ## Regra financeira comum
 

@@ -276,3 +276,24 @@ Base Java de concepção e preflight local impede confundir mockup com arquivo f
 regressões verificam contexto, bytes, hash, DPI e falhas, preservando consultores existentes.
 Detalhes e limites em `docs/homologacao/ai-manufactured-product-v1.md`. Código preparado para PR;
 merge/deploy dependem da comprovação da recuperação de credenciais. Nenhum resultado comercial.
+
+## 2026-12-02 — Ametista, gestão de redes sociais com IA
+
+O catálogo tinha oito tipos. Acrescentar um apelido a Safira teria pouco custo, mas a geração de
+uma peça termina antes da aprovação, da agenda e do retorno da rede. Criar um tipo por rede
+permitiria especializar integrações, com o custo de duplicar essa mesma rotina. O tipo Ametista
+reúne a rotina editorial e deixa permissões e formatos específicos em cada conector.
+[Definição versionada](../../config/product-types/ai-social-media-management-v1.json).
+
+Pelo formulário em uso, foi criado o tipo #9, ativo, com a base v1 e zero produtos vinculados.
+Às 11:08 UTC, em uma nova sessão, a busca por Instagram encontrou o cadastro, o detalhe
+retornou a base gravada e o seletor de novo produto exibiu o mesmo ID. A consulta ao banco
+confirmou o vínculo vazio. A conta de Instagram do titular permaneceu desconectada deste tipo.
+[Catálogo](http://191.252.181.168:5173/product-types) · [Ficha #9](http://191.252.181.168/api/product-types/9).
+
+O teste compartilhado do catálogo ainda simulava respostas anteriores à base de construção,
+por isso a tela de teste falhava ao ler os campos faltantes. Ele passou a usar o contrato atual
+e a reler a inclusão antes de selecionar o tipo. A validação local cobriu base incompleta,
+um único envio aceito, busca, seleção e o tipo ativo anterior, em desktop e dois celulares
+emulados, com IDs sintéticos distintos. O percurso de Jaspe com conflito e nova tentativa
+também passou. A aplicação de gestão continua sendo uma entrega futura de um produto específico.

@@ -10,6 +10,9 @@ RUN test -s /etc/ssl/certs/ca-certificates.crt \
 ARG RUNTIME_UID=1000
 ARG RUNTIME_GID=1000
 
+RUN install -d -o ${RUNTIME_UID} -g ${RUNTIME_GID} -m 0700 /var/lib/argos-trends
+ENV ARGOS_TREND_SNAPSHOT_PATH=/var/lib/argos-trends/collection.json
+
 WORKDIR /app
 
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright

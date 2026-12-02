@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import PageTitle from "../../components/PageTitle";
 import { useMoisSalesLibraryOpportunityRanking } from "../../api/mois/useMoisSalesLibrary";
 
+import TrendRadarPanel from "./TrendRadarPanel";
+
 const WORKSPACE_ID = "workspace-001";
 
 const recommendationLabel: Record<string, string> = {
@@ -33,6 +35,8 @@ export default function MarketRadarPage() {
           oportunidade.
         </p>
       </header>
+
+      <TrendRadarPanel />
 
       <section className="row g-3" aria-label="Cobertura das fontes">
         {[

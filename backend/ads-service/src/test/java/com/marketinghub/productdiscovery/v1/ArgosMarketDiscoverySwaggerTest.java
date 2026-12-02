@@ -10,14 +10,17 @@ import org.junit.jupiter.api.Test;
 class ArgosMarketDiscoverySwaggerTest {
   private static final Path SWAGGER_ROOT = Path.of("../../docs/swagger");
 
-  /** Exige modo, comprador, aprofundamento público, retomada e auditoria no contrato do worker. */
+  /** Exige as coletas do Radar, os modos de descoberta, o aprofundamento público e a auditoria. */
   @Test
-  void documentsProductDiscoveryV16() throws Exception {
+  void documentsProductDiscoveryV17() throws Exception {
     String swagger = Files.readString(SWAGGER_ROOT.resolve("product-discovery-swagger.yaml"));
 
     assertThat(swagger)
         .contains(
-            "version: 1.6.0",
+            "version: 1.7.0",
+            "/api/product-discovery/v1/trends:",
+            "/api/internal/product-discovery/v1/trends/collections/{date}:",
+            "ArgosTrendCollection",
             "DISCOVER_MARKETS",
             "VALIDATE_MARKET",
             "marketType",

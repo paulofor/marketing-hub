@@ -2262,3 +2262,6 @@ databaseChangeLog:
   - include:
       file: changesets/2026-11-23-dedalo-claim-receipt-v1.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changesets/2026-12-02-argos-trend-collection-v1.yaml
+      relativeToChangelogFile: true

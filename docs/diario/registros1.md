@@ -90,3 +90,7 @@ zero falhas/erros. Evidências preservadas em artifacts/dedalo-claim.
 Ametista (#9) está disponível para classificar novos produtos. A busca por Instagram e a seleção
 no formulário comercial foram conferidas na plataforma. O cadastro não gerou publicações,
 gastos ou sinais de venda. [Verificação e aprendizado do catálogo](../registros/produtos.md#2026-12-02--ametista-gestão-de-redes-sociais-com-ia).
+
+## 02/12/2026 — Radar de tendências, solicitação 4080
+
+Argos passou na homologação da coleta diária de sinais anteriores a uma oferta. A pergunta de negócio é se um tema que ganhou atenção revela uma dúvida editorial ou uma necessidade ainda mal atendida. A preparação de pesquisa conserva a matéria que motivou a pergunta. O teste local verificou a passagem e a procedência, sem ativação comercial ou resultado de venda atribuído.

@@ -4,6 +4,32 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, test, vi } from "vitest";
 import MarketRadarPage from "./MarketRadarPage";
 
+vi.mock("../../api/productDiscovery/useTrendRadar", () => ({
+  useTrendRadar: () => ({
+    data: {
+      agentKey: "market-radar",
+      automaticExecutionEnabled: false,
+      collections: [
+        {
+          collectionDate: "2026-12-02",
+          observedAt: "2026-12-02T14:00:00Z",
+          sources: [
+            {
+              key: "news",
+              kind: "NEWS_COVERAGE",
+              label: "Cobertura de slopaganda",
+              url: "https://fonte.example/rss",
+              status: "UNAVAILABLE",
+              detail: "HTTP 503",
+              signals: [],
+            },
+          ],
+        },
+      ],
+    },
+  }),
+}));
+
 vi.mock("../../api/mois/useMoisSalesLibrary", () => ({
   useMoisSalesLibraryOpportunityRanking: () => ({
     isLoading: false,
@@ -42,4 +68,8 @@ test("exibe oportunidade sem tratá-la como venda comprovada", () => {
   expect(screen.getByText("Produto observado")).toBeInTheDocument();
   expect(screen.getByText(/Ranking não comprova vendas/i)).toBeInTheDocument();
   expect(screen.getByText("Priorizar validação")).toBeInTheDocument();
+  expect(screen.getByText("Cobertura de slopaganda")).toBeInTheDocument();
+  expect(screen.getByText("Fonte indisponível.")).toBeInTheDocument();
+  expect(screen.getByText(/Argos está em STOP/)).toBeInTheDocument();
+  expect(screen.queryByText("Preparar pesquisa")).not.toBeInTheDocument();
 });

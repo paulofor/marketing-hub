@@ -94,6 +94,8 @@ export interface ProductDiscoveryMaturityRanking {
 }
 
 export interface CreateProductDiscoveryCyclePayload {
+  researchMode?: "DISCOVER_MARKETS" | "VALIDATE_MARKET";
+  referenceSources?: string;
   theme: string;
   targetAudience?: string;
   country?: string;

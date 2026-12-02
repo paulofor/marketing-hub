@@ -28,6 +28,7 @@ import { selectResearchLibraryContext } from "./research-library.js";
 import { startCodexAuthReconnectConsumer } from "./codex-auth-reconnect.js";
 import { startAgentHealthReporter } from "./agent-health-reporter.js";
 import { collectMarketplaceEvidence } from "./marketplace-evidence.js";
+import { createTrendMonitor } from "./trend-radar.js";
 import { createAutomaticExecutionControl } from "./automatic-execution-control.js";
 import {
   canonicalMarketplaceOfferKey,
@@ -75,7 +76,9 @@ async function main() {
   operationalLogger.info(
     `[product-discovery-worker] started searchProvider=${searchConfig.provider}`,
   );
+  const trendMonitor = createTrendMonitor({ backendBaseUrl, automaticExecution, logger: operationalLogger });
   startHealthServer({
+    trendSnapshot: trendMonitor.snapshot,
     host: healthHost,
     port: healthPort,
     searchConfig,
@@ -90,6 +93,8 @@ async function main() {
     logger: operationalLogger,
   });
   startAgentHealthReporter({ backendBaseUrl, logger: operationalLogger });
+  void trendMonitor.tick();
+  setInterval(() => void trendMonitor.tick(), pollIntervalMs);
   await runCycle();
   setInterval(runCycle, pollIntervalMs);
 }

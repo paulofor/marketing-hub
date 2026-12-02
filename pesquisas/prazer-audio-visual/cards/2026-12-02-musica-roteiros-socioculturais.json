@@ -1,0 +1,18 @@
+{
+  "cardKey": "musica-roteiros-socioculturais",
+  "collection": "prazer-audio-visual",
+  "title": "Trilha musical associada a contextos autobiográficos declarados",
+  "finding": "Relatos de memória evocados por músicas familiares apresentaram similaridades temáticas por gênero e época em universitários de Princeton; os padrões não se reproduziram nas comparações de similaridade e tópicos de grupos com pistas derivadas das letras.",
+  "mechanism": "Associações aprendidas entre repertórios musicais, fases da vida e situações sociais podem facilitar a evocação de contextos autobiográficos compartilhados.",
+  "commercialApplication": "Comparar trilhas licenciadas associadas a contextos declarados voluntariamente pelo público com trilhas de familiaridade e agrado equivalentes, sem essa associação, mantendo o vídeo idêntico.",
+  "evidenceStrength": "Moderada para associação exploratória na amostra; baixa para generalização e efeitos sobre prazer ou mercado.",
+  "publishedOn": "2026-12-02",
+  "validUntil": "2027-01-16",
+  "experimentHypothesis": "Em teste randomizado com adultos, a trilha contextual poderá melhorar congruência percebida e agrado sem aumentar desconforto, com recordação da mensagem como métrica secundária.",
+  "risks": "Evitar estereótipos geracionais, inferências sobre memórias privadas, lembranças sensíveis e uso musical sem licença. Permitir escolha e retirada.",
+  "limits": "Amostra universitária restrita, análises agregadas por música, ausência de isolamento acústico e de medidas de prazer, dopamina ou vendas. Retenção e preferência não comprovam conversão.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/prazer-audio-visual/cards/fontes/2026-12-02-musica-roteiros-socioculturais-v1.md",
+  "sourceTitle": "Música e roteiros socioculturais da memória — v1",
+  "sourceSha256": "4d736ec8a004dedf6e3876724771ce3aad11e24a70e92993881f3c7d08aca29e"
+}

@@ -1,0 +1,18 @@
+{
+  "cardKey": "enquadramento-vlm-verificacao-referencia-visual",
+  "collection": "video",
+  "title": "Rótulos de enquadramento por VLM exigem verificação visual",
+  "finding": "Em 990 fotogramas e 24 VLMs, a melhor configuração concordou exatamente com 70,5% dos rótulos ShotDeck e com 96,8% quando aceitas categorias vizinhas. A ordem das opções alterou até 34,3% das classificações nos dois modelos testados.",
+  "mechanism": "Ambiguidade do sujeito principal e dos limites entre categorias são explicações plausíveis, não isoladas experimentalmente. Repetibilidade não garante concordância com a referência.",
+  "commercialApplication": "Registrar sujeito, enquadramento pretendido e referência visual no briefing; usar classificações automáticas como triagem, com revisão humana dos casos ambíguos e histórico de modelo e prompt.",
+  "evidenceStrength": "Relatório técnico comparativo de 24 VLMs em 990 imagens estáticas; evidência técnica direta, sem validação de eficácia comercial ou experiência humana.",
+  "publishedOn": "2026-12-02",
+  "validUntil": "2027-01-16",
+  "experimentHypothesis": "Em peças anotadas independentemente por humanos, a revisão com sujeito explícito, referência visual e triagem de divergências reduzirá falsos aceites de enquadramento e retrabalho, sem elevar excessivamente o tempo de revisão.",
+  "risks": "Não interpretar consenso como certeza nem rejeitar automaticamente uma peça por rótulo divergente; preservar a intenção criativa.",
+  "limits": "Referência sem validação sistemática por especialistas; melhor configuração selecionada no próprio conjunto, uma biblioteca de fotogramas, sem teste de geração, prazer ou vendas.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/design-experiencia/cards/fontes/2026-12-02-enquadramento-vlm-verificacao.md",
+  "sourceTitle": "Enquadramento cinematográfico: rótulo automático não é verificação final",
+  "sourceSha256": "533be1372186e987f925bbaea094acad1462296db26c8112f792a36cb7df9d85"
+}

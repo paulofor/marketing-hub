@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-galileo2-pm-critica-video-2026-12",
+  "title": "Galileo2-PM — crítica automática de aderência ao prompt",
+  "finding": "Lançado em 01/12; API documentada por US$ 0,04/min, com desconto inicial de 50%. Retorna falhas por trecho do prompt e severidade 1–4.",
+  "mechanism": "Avaliação especializada de vídeo e texto, com saída estruturada por requisito não atendido.",
+  "commercialApplication": "Controle de qualidade automático em anúncios e geração de cenas por agentes.",
+  "evidenceStrength": "Documentação oficial e preços; benchmark do fabricante relatado por imprensa especializada, não reproduzido.",
+  "experimentHypothesis": "Comparar 100 clipes avaliados por humanos, Galileo e LLM multimodal; medir custo por clipe aprovado, falsos negativos e refações.",
+  "risks": "Não avalia física, beleza, áudio ou artefatos em geral; verificar privacidade de vídeos de clientes.",
+  "limits": "Até 15 s, 50 MiB, 500 palavras, uma avaliação simultânea no plano Free; sem pesos públicos confirmados.",
+  "sourceSha256": "b1ca5f2a0d1d24557223c2f7923883db898f69a3ea3135f3978a196e0e649c2d",
+  "sourceTitle": "Galileo2-PM — crítica automática de aderência ao prompt",
+  "validUntil": "2027-03-02",
+  "collection": "video",
+  "publishedOn": "2026-12-02",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-12-02-galileo2-pm-critica-video.md"
+}

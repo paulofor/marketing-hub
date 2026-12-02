@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-evoma-memoria-estado-narrativo-2026-12",
+  "title": "EvoMA — memória dinâmica de entidades e estados narrativos",
+  "finding": "Artigo de 30/11; código e dois adaptadores LoRA disponíveis. ISA médio de 0,7944 contra 0,6129 do VideoMemory com geradores compartilhados.",
+  "mechanism": "Três papéis sobre Qwen3-VL-8B: escrita, verificação visual e recuperação de estados históricos, com duas LoRAs treinadas via GRPO.",
+  "commercialApplication": "Inspirar memória versionada de personagens, produtos e cenários para séries e campanhas.",
+  "evidenceStrength": "Artigo, código e arquivos de pesos acessíveis; resultados dos autores.",
+  "experimentHypothesis": "Comparar memória estática com eventos versionados e verificação visual em 20 roteiros com mudanças de figurino e produto.",
+  "risks": "Licença CC BY-NC 4.0 impede uso comercial direto sem autorização; erros visuais podem contaminar memória.",
+  "limits": "Sem API oficial hospedada; dados originais de treinamento ausentes; dependências comerciais separadas.",
+  "sourceSha256": "386facaa0c7dbc6a364ce3871be4bd0171da1310e6fb7ed84e3d63d64a7f4b91",
+  "sourceTitle": "EvoMA — memória dinâmica de entidades e estados narrativos",
+  "validUntil": "2027-03-02",
+  "collection": "video",
+  "publishedOn": "2026-12-02",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-12-02-evoma-memoria-estado-narrativo.md"
+}

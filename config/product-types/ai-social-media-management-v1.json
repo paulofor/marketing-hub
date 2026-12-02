@@ -1,0 +1,27 @@
+{
+  "code": "AI_SOCIAL_MEDIA_MANAGEMENT",
+  "name": "Gestão de redes sociais com IA",
+  "internalName": "Ametista",
+  "description": "Para aplicações em que a pessoa delega parte da rotina editorial de suas contas. A entrega inclui organizar a pauta, revisar conteúdo, autorizar publicações e acompanhar resultados por perfil. A primeira rede prevista é o Instagram.",
+  "aliases": [
+    "Gestor de Instagram com IA",
+    "Social media com IA",
+    "Aplicações para gerenciar redes sociais usando IA"
+  ],
+  "status": "ACTIVE",
+  "blueprint": {
+    "version": "social-media-management-v1",
+    "primaryChannel": "WEB",
+    "customerJob": "Manter o perfil da marca atualizado e saber o que vale repetir, com menos tempo gasto entre pensar na pauta, preparar o post e conferir o resultado.",
+    "valueMechanism": "A IA transforma objetivo, voz da marca e materiais autorizados em uma pauta e rascunhos editáveis. O responsável vê a prévia no perfil correto, aprova a versão e escolhe quando publicar. Os resultados dos posts orientam a próxima pauta.",
+    "experienceFlow": "Escolher a conta e o objetivo → montar o calendário → editar legenda e mídia → aprovar a peça, o destino e o horário → agendar → confirmar o resultado na rede → comparar os posts. Quem ainda não conectou uma conta elegível pode preparar e exportar rascunhos.",
+    "requiredInputs": "Marca, público, objetivo editorial, fuso horário, tom de voz e mídias com direitos de uso. Para operar no Instagram, exigir uma conta profissional de empresa ou criador, conexão oficial via OAuth e permissões para cada função utilizada.",
+    "expectedOutputs": "Calendário por perfil, rascunhos com legenda e prévia, registro da versão aprovada e fila de publicações. Uma publicação concluída tem identificador retornado pela plataforma. O relatório informa período, fonte, métricas disponíveis e uma sugestão para a próxima pauta.",
+    "memoryStrategy": "Separar tom de voz, materiais, revisões, aprovações e histórico por cliente, marca e conta da rede. Identificar a origem de cada métrica. Permitir corrigir preferências e desconectar a conta. Definir retenção e exclusão antes de coletar dados de clientes.",
+    "integrationRequirements": "Painel web e backend do produto. Para o primeiro conector, usar a API oficial do Instagram com Instagram Login e permissões pertinentes a publicação e leitura de insights. O backend controla agenda lógica, estados e evidências. O executor confirma disponibilidade, respeita os limites da API e reconcilia o resultado antes de repetir um envio. Credenciais ficam no servidor, fora de prompts e logs. Cada rede adicional exige conector homologado.",
+    "safetyGuardrails": "A IA pode propor rascunhos. Publicar exige conta autorizada e aprovação da versão, do destino e do horário pelo titular ou operador delegado. Editar conteúdo ou destino invalida a aprovação. Permissão revogada suspende envios pendentes. Em resposta incerta, verificar o identificador externo antes de tentar de novo. Mídia paga, mensagens em massa e ações em perfis alheios ficam fora desta base.",
+    "successMetrics": "Medir tempo do briefing ao post aprovado, entregas confirmadas no prazo, duplicações, falhas e custo por publicação. Separar demonstrações e testes dos dados reais. Alcance e interações orientam a pauta. Avaliar vendas somente com compras líquidas conciliadas e atribuição, considerando custos variáveis de IA, operação, taxas e aquisição.",
+    "backendSdkModule": "pde-platform/pde-harness-sdk",
+    "frontendSdkModule": ""
+  }
+}

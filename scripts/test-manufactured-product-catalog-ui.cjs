@@ -2,23 +2,13 @@ const { chromium, devices, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const { fillProductTypeForm } = require('./lib/fill-product-type-form.cjs');
 const root = path.resolve(__dirname, '..');
 const definition = JSON.parse(fs.readFileSync(path.join(root, 'config/product-types/ai-designed-manufactured-product-v1.json'), 'utf8'));
 const baseUrl = process.env.PRODUCT_TYPE_E2E_BASE_URL || 'http://127.0.0.1:4173';
 assert.ok(['127.0.0.1', 'localhost'].includes(new URL(baseUrl).hostname), 'Test must use a local frontend');
 const artifactDir = path.join(root, 'artifacts/jaspe-v1');
 fs.mkdirSync(artifactDir, { recursive:true });
-
-async function fillForm(page) {
-  for (const field of ['name','internalName','code','description']) {
-    const id = field === 'internalName' ? 'internal-name' : field;
-    await page.locator(`#product-type-${id}`).fill(definition[field]);
-  }
-  await page.locator('#product-type-aliases').fill(definition.aliases.join('\n'));
-  await page.locator('#product-type-status').selectOption(definition.status);
-  const ids = {version:'blueprint-version', primaryChannel:'primary-channel', backendSdkModule:'backend-sdk', frontendSdkModule:'frontend-sdk'};
-  for (const [key,value] of Object.entries(definition.blueprint)) await page.locator(`#product-type-${ids[key] || key}`).fill(value);
-}
 
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_BIN || '/usr/bin/chromium', args:['--no-sandbox']});
@@ -51,7 +41,7 @@ async function fillForm(page) {
         return route.fulfill({json:[]});
       });
       await page.goto(`${baseUrl}/product-types`, {waitUntil:'networkidle'});
-      await fillForm(page);
+      await fillProductTypeForm(page, definition);
       await page.getByRole('button',{name:'Cadastrar tipo',exact:true}).click();
       await expect(page.getByRole('alert').filter({hasText:'Não foi possível salvar'})).toBeVisible();
       await expect(page.locator('#product-type-name')).toHaveValue(definition.name);

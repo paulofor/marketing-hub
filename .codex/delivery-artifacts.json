@@ -125,6 +125,8 @@
     ".local/continuity-4057/beauty-captures",
     ".local/continuity-4057/production",
     ".local/continuity-4057/architecture.log",
-    ".local/continuity-4057/mira-compatibility.log"
+    ".local/continuity-4057/mira-compatibility.log",
+    "artifacts/ametista-v1/catalogo.png",
+    "artifacts/ametista-v1/verificacao.json"
   ]
 }

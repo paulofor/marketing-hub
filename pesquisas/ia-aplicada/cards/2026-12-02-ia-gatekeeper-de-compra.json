@@ -1,0 +1,18 @@
+{
+  "cardKey": "ia-gatekeeper-de-compra",
+  "collection": "neuromarketing",
+  "title": "Canais de IA associados à aquisição de novos compradores",
+  "finding": "Na Black Friday–Cyber Monday 2026, a Shopify registrou pedidos de novos compradores por canais de IA a uma taxa quase duas vezes a de outros canais online. Pedidos atribuídos à IA cresceram 6,6 vezes no ano. Na Cyber Monday americana, a Adobe registrou conversão relativa 72% superior e receita por visita 103% superior para referências de IA.",
+  "mechanism": "Hipótese: a comparação prévia pode ampliar o conjunto de fornecedores considerados. Intenção prévia, perfil dos consumidores e composição das ofertas também podem explicar a associação.",
+  "commercialApplication": "Comparar apresentação habitual da mesma oferta com descrição verificável de adequação, preço total, entrega e devolução; acompanhar descoberta por agentes e pagamentos de novos clientes.",
+  "evidenceStrength": "Moderada para associação observacional em transações agregadas; baixa para causalidade. Dados de plataformas em período sazonal, sem denominadores absolutos por canal.",
+  "publishedOn": "2026-12-02",
+  "validUntil": "2027-01-15",
+  "experimentHypothesis": "A oferta com informações verificáveis aumentará recomendações adequadas e pagamentos líquidos de novos compradores frente ao controle, sem elevar reembolsos ou custo de aquisição.",
+  "risks": "Confundir crescimento relativo com participação de mercado, referência de IA com pagamento autônomo, ou usar alegações e avaliações falsas para influenciar agentes.",
+  "limits": "Não há volume absoluto por canal, comparação controlada entre marcas, prova de causalidade, extrapolação direta ao Brasil nem resultado próprio. Bases Shopify e Adobe distintas.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/ia-aplicada/cards/fontes/2026-12-02-shopify-adobe-novos-compradores-ia.md",
+  "sourceTitle": "Shopify e Adobe: aquisição por IA na Cyber Week 2026",
+  "sourceSha256": "a776b3401dfe63dfb0c6d308927a15807c3028b1fc0618fb7c49af6597d83aa3"
+}

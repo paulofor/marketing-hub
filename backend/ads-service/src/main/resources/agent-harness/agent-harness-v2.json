@@ -929,6 +929,7 @@
           "title": "Executor e implantação",
           "description": "Unidade responsável por executar Argos e coletar sinais de mercado.",
           "items": [
+            { "key": "trend-monitor", "label": "Monitor de tendências", "value": "Coleta diária em PLAY · Radar de oportunidades", "description": "Registra buscas em alta e cobertura de termos com data, fonte e lacunas. Uma pesquisa posterior pode reaproveitar a referência.", "sourceReference": "product-discovery-worker/src/trend-radar.js" },
             { "key": "module", "label": "Módulo executor", "value": "product-discovery-worker", "description": "Worker Node.js do radar de descoberta de produtos.", "sourceReference": "product-discovery-worker" },
             { "key": "deployment", "label": "Empacotamento e entrega", "value": "Dockerfile, Compose e workflow próprios", "description": "Pesquisa, planejamento Codex e callbacks são versionados.", "sourceReference": ".github/workflows/product-discovery-worker-ci.yml" }
           ]

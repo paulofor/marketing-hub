@@ -124,9 +124,16 @@ export function startHealthServer({
   logger = console,
   env = process.env,
   logLines = () => [],
+  trendSnapshot = () => null,
 }) {
   const server = createServer((request, response) => {
     const path = new URL(request.url, "http://localhost").pathname;
+    if (request.method === "GET" && path === "/trend-radar/v1/collection") {
+      const snapshot = trendSnapshot();
+      response.writeHead(snapshot ? 200 : 204, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      response.end(snapshot ? JSON.stringify(snapshot) : undefined);
+      return;
+    }
     if (
       request.method === "GET" &&
       path === "/ops-product-discovery-observability-v1/logfile"

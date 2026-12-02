@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-12-02-argos-trend-collection-v1
+      author: codex
+      preConditions:
+        - onFail: HALT
+        - onError: HALT
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: true
+            sql: |
+              CREATE TABLE argos_trend_collection_v1 (
+                collection_day DATE NOT NULL PRIMARY KEY,
+                report_json JSON NOT NULL
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

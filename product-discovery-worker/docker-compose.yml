@@ -9,6 +9,7 @@ services:
     security_opt:
       - no-new-privileges:true
     environment:
+      ARGOS_TREND_TOPICS: ${ARGOS_TREND_TOPICS-slopaganda}
       BACKEND_BASE_URL: ${BACKEND_BASE_URL:-http://191.252.181.168}
       PRODUCT_DISCOVERY_POLL_INTERVAL_MS: ${PRODUCT_DISCOVERY_POLL_INTERVAL_MS:-60000}
       PRODUCT_DISCOVERY_MAX_SEARCH_RESULTS: ${PRODUCT_DISCOVERY_MAX_SEARCH_RESULTS:-30}
@@ -45,4 +46,8 @@ services:
       - "${PRODUCT_DISCOVERY_HEALTH_BIND_ADDRESS:-0.0.0.0}:${PRODUCT_DISCOVERY_HEALTH_PUBLISHED_PORT:-18081}:8080"
     restart: unless-stopped
     volumes:
+      - trend-collection:/var/lib/argos-trends
       - ${ARGOS_CODEX_HOME:-./.codex-empty}:/home/node/.codex
+
+volumes:
+  trend-collection:

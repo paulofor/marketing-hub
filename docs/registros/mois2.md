@@ -53,3 +53,12 @@
 - prevenção de recorrência: adicionado teste de regressão garantindo que `DossierDossierSynthesisOutput` seja enviado como JSON e não como `record.toString()`.
 - documentos lidos para tratar a situação:
   - `docs/registros/mois2.md`
+
+## 2026-12-02 16:56:35 UTC-3
+
+- O Radar relacionava ofertas já conhecidas. O diretório de fontes indicava o Google Trends, sem entregar ao operador uma leitura recorrente ou uma referência datada para investigar um tema novo.
+- Um novo agente duplicaria a pesquisa factual e sua governança. Uma pesquisa avulsa por produto teria menor custo inicial, mas dependeria de novo briefing e poderia consumir inferência. Foi adotada a coleta pública diária no executor de Argos, com descoberta aberta e temas editoriais acompanhados.
+- A versão 1 separa alta de buscas de cobertura jornalística. Salva o estado de cada fonte e a data no backend, preserva a última fotografia para replay e permite abrir um rascunho de pesquisa com sua origem. STOP continua controlado pelo cadastro do agente. O Radar expõe até quatorze coletas para comparação.
+- Avaliação preventiva: outro termo configurado, fonte inválida, fonte vazia, interrupção do recibo e reinício integram os testes do executor. A homologação de tela usa dois dias e dados sintéticos em MySQL 5.7, desktop e celular. As referências públicas observadas são sinais de atenção.
+- A hipótese de adoção é que pesquisas posteriores terão procedência recuperável e precisarão de menos coleta repetida. O critério técnico é conservar a fonte até o formulário e registrar cada dia uma única vez. A utilidade comercial depende de hipóteses aproveitadas e de resultados de mercado futuros. A configuração permite retirar um termo e o controle de Argos permite pausar novas coletas.
+- Documentos consultados: `docs/canonical/radar-produtos-oportunidades-canon.v1.md`, `docs/canonical/matriz-responsabilidades-agentes-canon.v1.md` e `docs/canonical/system-governance-canon.v3.md`.

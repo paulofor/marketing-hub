@@ -40,3 +40,11 @@ O Radar não copia marca, texto, criativo ou produto; não cria produto ou exper
 ## Observabilidade
 
 Pesquisas e coletas devem registrar fonte, URL, evidência bruta relevante, status, volume, falha e correlação do job sem expor credenciais. A tela deve mostrar fonte indisponível e ausência de evidência explicitamente. O agente Hotmart não pode escrever, afiliar, comprar, alterar produto, conta ou configuração na plataforma.
+
+## Monitor diário de tendências de Argos v1
+
+Argos também acompanha sinais anteriores à existência de uma oferta. Em PLAY, seu executor lê diariamente o RSS de buscas em alta do Google Trends no Brasil e a cobertura dos termos acompanhados no Google Notícias. A busca aberta descobre termos sem lista prévia. O primeiro assunto editorial acompanhado é *slopaganda*. A amostra registra até dez sinais por fonte e preserva título, origem, URL, data e estimativa de buscas quando disponível.
+
+O backend conserva uma leitura imutável por dia UTC, inclusive fontes indisponíveis ou sem resultados. A tela **Radar de oportunidades** permite escolher a coleta e preparar uma pesquisa de descoberta com a evidência original. Atena mantém a decisão estratégica. A preparação do rascunho não inicia tarefa, mídia, publicação ou inferência.
+
+A utilidade a medir é a parcela de sinais com procedência que leva a pesquisas e hipóteses aproveitadas. Viabilidade de um novo mercado requer validação própria. A recorrência de manchetes ou o volume de buscas não estima vendas nem ausência de concorrência.

@@ -194,3 +194,11 @@ ARGOS_CODEX_ENABLED=true \
 npm test
 npm start
 ```
+
+## Monitor de tendências de Argos v1
+
+Em PLAY, o executor coleta uma vez por dia UTC, mesmo sem um ciclo de produto aberto. O Google Trends fornece temas em alta no Brasil. O Google Notícias fornece cobertura dos últimos 30 dias para até cinco termos configurados em `ARGOS_TREND_TOPICS`, separados por vírgula (padrão `slopaganda`). Uma lista vazia mantém apenas a descoberta aberta. A coleta usa RSS público sem chaves ou inferência paga.
+
+Cada fonte registra até dez sinais, estado e eventual falha. Uma falha na fonte volta a ser consultada na próxima coleta diária. O executor disponibiliza a fotografia no seu servidor operacional em `/trend-radar/v1/collection` e envia ao backend apenas a data. A origem da leitura pelo backend é fixa por implantação (`argos.trends.executor-url`). Antes do aviso, a fotografia é gravada por troca atômica de arquivo no volume dedicado. Se o aviso falhar ou o executor reiniciar, ele reapresenta a mesma fotografia e o backend reconhece o recibo pela data. O volume conserva somente a última fotografia e permite retomar a entrega mesmo em STOP. STOP impede novas coletas. O backend conserva o histórico e a tela mostra as últimas quatorze coletas.
+
+O botão **Preparar pesquisa** leva o tema e a fonte ao formulário de descoberta. A pesquisa só começa ao enviar esse formulário. O monitor observa a circulação pública dos termos, com uso editorial e factual. O exemplo *slopaganda* pode motivar uma pauta de educação midiática ou investigação de ferramentas de verificação de origem.

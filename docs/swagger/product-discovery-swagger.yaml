@@ -1,9 +1,43 @@
 openapi: 3.0.3
 info:
   title: Marketing Hub - Product Discovery
-  version: 1.6.0
+  version: 1.7.0
   description: Endpoints administrativos e internos da descoberta de produtos PDE.
 paths:
+  /api/product-discovery/v1/trends:
+    get:
+      summary: Consulta o histórico diário de tendências de Argos
+      responses:
+        "200":
+          description: Estado da automação e até 14 coletas em ordem decrescente, inclusive lacunas por fonte.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  agentKey: { type: string, enum: [market-radar] }
+                  automaticExecutionEnabled: { type: boolean }
+                  collections:
+                    type: array
+                    maxItems: 14
+                    items: { $ref: "#/components/schemas/ArgosTrendCollection" }
+  /api/internal/product-discovery/v1/trends/collections/{date}:
+    parameters:
+      - in: path
+        name: date
+        required: true
+        schema: { type: string, format: date }
+    head:
+      summary: Confere o recibo da data UTC antes de repetir uma coleta
+      responses:
+        "200": { description: Coleta persistida }
+        "404": { description: Coleta ausente }
+    post:
+      summary: Registra a fotografia do executor oficial pela data, sem aceitar dados de terceiros no aviso
+      responses:
+        "204": { description: Coleta persistida ou recibo já existente }
+        "409": { description: Fotografia indisponível ou incompatível com a data e o contrato }
+        "502": { description: Falha ao ler o executor oficial }
   /api/product-discovery/v1/cycles/{cycleId}/gap-deepening/public-research:
     post:
       summary: Adota pesquisa pública automatizada no ciclo em espera por entrevistas
@@ -525,6 +559,37 @@ paths:
                 $ref: "#/components/schemas/ProductDiscoveryLegacyCleanup"
 components:
   schemas:
+    ArgosTrendCollection:
+      type: object
+      required: [collectionDate, observedAt, sources]
+      properties:
+        collectionDate: { type: string, format: date }
+        observedAt: { type: string, format: date-time }
+        sources:
+          type: array
+          items:
+            type: object
+            required: [key, kind, label, url, status, signals]
+            properties:
+              key: { type: string }
+              kind: { type: string, enum: [SEARCH_TREND, NEWS_COVERAGE] }
+              label: { type: string }
+              url: { type: string, format: uri }
+              status: { type: string, enum: [OBSERVED, EMPTY, UNAVAILABLE] }
+              detail: { type: string, nullable: true }
+              signals:
+                type: array
+                maxItems: 10
+                items:
+                  type: object
+                  required: [topic, headline, publisher, url, publishedAt]
+                  properties:
+                    topic: { type: string }
+                    headline: { type: string }
+                    publisher: { type: string }
+                    url: { type: string, format: uri }
+                    publishedAt: { type: string, format: date-time, description: Data do termo no ranking ou da publicação jornalística conforme kind. }
+                    searchTraffic: { type: string, nullable: true, description: Estimativa textual fornecida pelo Google Trends. }
     ProductDiscoveryCustomerInterviewInput:
       type: object
       additionalProperties: false

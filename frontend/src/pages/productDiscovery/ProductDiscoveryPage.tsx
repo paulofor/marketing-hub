@@ -1,5 +1,5 @@
 import { FormEvent, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import PageTitle from "../../components/PageTitle";
 import {
   productDiscoveryStatusLabels,
@@ -22,11 +22,17 @@ export default function ProductDiscoveryPage() {
   const maturityRankingQuery = useProductDiscoveryMaturityRanking();
   const createCycle = useCreateProductDiscoveryCycle();
   const legacyCleanup = useArchiveArtificialLegacyEvidence();
-  const [theme, setTheme] = useState("");
+  const brief = useLocation().state?.trendBrief;
+  const [theme, setTheme] = useState<string>(brief?.theme ?? "");
+  const [referenceSources, setReferenceSources] = useState<string>(
+    brief?.reference ?? "",
+  );
   const [targetAudience, setTargetAudience] = useState("");
-  const [acquisitionChannel, setAcquisitionChannel] = useState("Meta Ads");
+  const [acquisitionChannel, setAcquisitionChannel] = useState(brief ? "" : "Meta Ads");
   const [objective, setObjective] = useState(
-    "Encontrar dores grandes, recorrentes e mal atendidas que possam virar PDE com microexperiência vendável.",
+    brief
+      ? "Investigar que dúvidas públicas merecem conteúdo explicativo e que necessidades seguem mal atendidas pelas alternativas atuais. Confrontar a hipótese com fontes independentes."
+      : "Encontrar dores grandes, recorrentes e mal atendidas que possam virar PDE com microexperiência vendável.",
   );
   const [commercialConstraints, setCommercialConstraints] = useState(
     "Baixo esforço percebido, valor rápido, sem promessa garantida e com possibilidade de oferta paga em até 7 dias.",
@@ -54,6 +60,10 @@ export default function ProductDiscoveryPage() {
     event.preventDefault();
     await createCycle.mutateAsync({
       theme,
+      ...(referenceSources.trim() && {
+        researchMode: "DISCOVER_MARKETS",
+        referenceSources: referenceSources.trim(),
+      }),
       targetAudience,
       country: "BR",
       language: "pt-BR",
@@ -63,6 +73,7 @@ export default function ProductDiscoveryPage() {
       objective,
     });
     setTheme("");
+    setReferenceSources("");
     setTargetAudience("");
   }
 
@@ -334,13 +345,14 @@ export default function ProductDiscoveryPage() {
 
       <section className="card border-0 shadow-sm">
         <div className="card-body">
-          <h2 className="h5 mb-2">Novo ciclo de pesquisa</h2>
+          <h2 id="novo-ciclo" className="h5 mb-2">Novo ciclo de pesquisa</h2>
           <form className="row g-3" onSubmit={handleSubmit}>
             <div className="col-md-4">
               <label className="form-label" htmlFor="product-discovery-theme">
                 Tema amplo <span className="text-danger">*</span>
               </label>
               <input
+                autoFocus={Boolean(brief)}
                 id="product-discovery-theme"
                 className="form-control"
                 value={theme}
@@ -419,6 +431,18 @@ export default function ProductDiscoveryPage() {
                 onChange={(event) => setForbiddenCategories(event.target.value)}
               />
             </div>
+            {brief && (
+              <label className="col-12 form-label">
+                Evidência de origem
+                <textarea
+                  className="form-control"
+                  rows={4}
+                  value={referenceSources}
+                  maxLength={5000}
+                  onChange={(event) => setReferenceSources(event.target.value)}
+                />
+              </label>
+            )}
             {createCycle.isError ? (
               <div className="col-12">
                 <div className="alert alert-danger mb-0">

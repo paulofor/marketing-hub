@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-seed-audio15-pos-producao-2026-12",
+  "title": "Seed Audio 1.5 — sonorização e pós-produção por pistas",
+  "finding": "Anunciado em 30/11: áudio condicionado por vídeo, dublagem em mais de 30 idiomas, pistas separadas e duração de até 6 minutos.",
+  "mechanism": "Representações de texto, vídeo e áudio alinhadas numa linha temporal comum, com controle de timestamps e separação por instrução.",
+  "commercialApplication": "Sonorizar cenas, adaptar campanhas para idiomas e revisar pistas de áudio sem regerar vídeo.",
+  "evidenceStrength": "Anúncio oficial e documentação de provedores; qualidade relatada pelo fabricante.",
+  "experimentHypothesis": "Testar 20 anúncios em português brasileiro com variantes de trilha, medir sincronização, clareza vocal, preferência humana e custo.",
+  "risks": "Direitos de voz e música, vazamento entre pistas, limitações de prosódia e de cumprimento temporal.",
+  "limits": "API de terceiros exige fala nas modalidades de geração; dublagem EvoLink parte de chinês ou inglês; licença comercial específica e pesos não confirmados.",
+  "sourceSha256": "80ad3c950648006a060d6165cc02af31c1b0ab123c1a65faae01692180c3d6fc",
+  "sourceTitle": "Seed Audio 1.5 — sonorização e pós-produção por pistas",
+  "validUntil": "2027-03-02",
+  "collection": "video",
+  "publishedOn": "2026-12-02",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-12-02-seed-audio15-pos-producao.md"
+}

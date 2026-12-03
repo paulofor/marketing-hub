@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-ben3-segmentacao-video-2026-12",
+  "title": "BEN3 — recorte de fundo com pesos públicos",
+  "finding": "Publicação de 01/12: código e pesos anunciados para remover fundo de vídeo, com saída WebM transparente.",
+  "mechanism": "Encoder DINOv3 e três máscaras candidatas, selecionadas por estimador de qualidade. Fusão refinada permanece proprietária.",
+  "commercialApplication": "Composição de produtos e apresentadores, troca de cenário sem regenerar sujeito.",
+  "evidenceStrength": "Model card e repositório oficiais; benchmark de imagens do framework completo, não do checkpoint aberto.",
+  "experimentHypothesis": "Testar recortes de cabelo, produtos brilhantes e movimento rápido; medir cintilação da máscara, tempo e custo.",
+  "risks": "MIT declarada apenas para contribuição pública, dependência DINOv3 sob licença própria; revisar redistribuição; artefatos temporais.",
+  "limits": "Arquivo de pesos não reconfirmado diretamente; processamento quadro a quadro em lotes, sem garantia de coerência temporal; preço da API não confirmado.",
+  "sourceSha256": "0f8a9c6f18598522b70169890df330f380e309830dea7285091bb32b89f96a03",
+  "sourceTitle": "BEN3 — recorte de fundo com pesos públicos",
+  "validUntil": "2027-03-03",
+  "collection": "video",
+  "publishedOn": "2026-12-03",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-12-03-ben3-segmentacao-video.md"
+}

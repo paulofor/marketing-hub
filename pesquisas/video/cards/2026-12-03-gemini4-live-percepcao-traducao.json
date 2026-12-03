@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-gemini4-live-percepcao-traducao-2026-12",
+  "title": "Gemini 4 Live — percepção proativa e tradução em tempo real",
+  "finding": "Anunciado 02/12: resposta inicial de áudio de 0,39 s e vídeo proativo; Live Translate inicia em menos de 2 s e cobre mais de 70 idiomas.",
+  "mechanism": "Streaming audiovisual com resposta iniciada por mudanças de cena; tradução fala-a-fala com preservação de características vocais e redução de eco.",
+  "commercialApplication": "Direção assistida de gravações, experiências interativas e tradução de transmissões.",
+  "evidenceStrength": "Anúncio e preços oficiais do Google, 02–03/12; métricas do fabricante.",
+  "experimentHypothesis": "Medir alertas úteis e falsos positivos em demonstrações de produtos; testar atraso e inteligibilidade de tradução PT-BR.",
+  "risks": "Consentimento de voz e vídeo; alertas proativos errados; não é editor de vídeo nem dublagem com lipsync visual.",
+  "limits": "Preview/rollout, clonagem de voz Tier 3, acesso regional e cotas por projeto não testados.",
+  "sourceSha256": "af1e1b05f943067066a567f15242afee2f33e0be6ad0443aa09ed8a1b8375c11",
+  "sourceTitle": "Gemini 4 Live — percepção proativa e tradução em tempo real",
+  "validUntil": "2027-03-03",
+  "collection": "video",
+  "publishedOn": "2026-12-03",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-12-03-gemini4-live-percepcao-traducao.md"
+}

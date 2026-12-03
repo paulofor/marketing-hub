@@ -1,0 +1,5 @@
+# PrevisWorld — controle estrutural versus realismo
+
+Verificado em 2026-12-03. Alibaba Token Hub, artigo de 01/12. 205 tarefas e 615 variantes, oito agentes e seis geradores no estudo; avaliação ponta a ponta em 50 tarefas e quatro backends. L1: volumes simples; L2: articulações; L3: detalhes geométricos. Média das sete dimensões (direto/L1/L2/L3): Seedance 2.5 4,06/3,65/3,25/2,94; MiniMax H3 3,84/3,38/2,95/2,60; Wan 3.0 4,08/3,52/3,20/2,97; Kling 4.0 4,02/3,58/3,46/3,22. L3 pode aumentar fidelidade à referência original apesar da piora estética; texto e proxy devem ter responsabilidades complementares. Baseline direto usa somente texto, não referência equivalente. Resultados dos autores, não teste independente. Dataset CC BY-NC 4.0, sem direitos sobre vídeos de origem. Código e dataset publicados; geradores citados listados na API Runway Dev, sem teste autenticado.
+
+Fontes: https://arxiv.org/html/2612.02018v1 ; https://github.com/PrevisWorld/PrevisWorld ; https://huggingface.co/datasets/PrevisWorld/PrevisWorld ; https://docs.dev.runwayml.com/guides/models/

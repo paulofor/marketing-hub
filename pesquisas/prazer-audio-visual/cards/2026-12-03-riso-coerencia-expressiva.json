@@ -1,0 +1,18 @@
+{
+  "cardKey": "riso-coerencia-expressiva",
+  "collection": "prazer-audio-visual",
+  "title": "Coerência expressiva do riso audiovisual",
+  "finding": "Em dois estudos de percepção, a distinção entre riso provocado e voluntário foi maior com som e imagem juntos do que com cada modalidade isolada. Nojo voluntário frequentemente pareceu espontâneo; intensidade não é um indicador universal de autenticidade.",
+  "mechanism": "A coordenação temporal entre face, voz e movimento pode fornecer pistas complementares específicas do tipo de expressão, sem prova de mediação causal.",
+  "commercialApplication": "Comparar duas versões de personagens fictícios identificados como sintéticos, com diferentes graus de coordenação facial e vocal no riso, mantendo intensidade, volume e contexto.",
+  "evidenceStrength": "Moderada para julgamentos nos estímulos estudados; baixa para extrapolação a avatares, prazer e mercado.",
+  "publishedOn": "2026-12-03",
+  "validUntil": "2027-01-17",
+  "experimentHypothesis": "Em teste randomizado com adultos, uma expressão de riso facial e vocal dinamicamente coordenada poderá melhorar naturalidade percebida e reduzir estranheza, sem necessariamente aumentar agrado. Medir as três dimensões separadamente.",
+  "risks": "Não usar para fabricar depoimentos, enganar sobre identidade sintética, detectar mentira ou inferir estados privados. Obter consentimento em testes e respeitar licenças.",
+  "limits": "Amostra de 30 no teste multimodal e seleção prévia de clipes discrimináveis; expressões eliciadas em laboratório; codificação facial automatizada sem validação manual. Não demonstra prazer, dopamina ou vendas.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/prazer-audio-visual/cards/fontes/2026-12-03-riso-coerencia-expressiva-v1.md",
+  "sourceTitle": "Coerência expressiva do riso audiovisual — v1",
+  "sourceSha256": "081fa0f355dc7899ffd5063613c18bf9e3842e6765dd862b1f442a3913b1d302"
+}

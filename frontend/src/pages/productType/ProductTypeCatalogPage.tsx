@@ -765,6 +765,12 @@ export default function ProductTypeCatalogPage() {
                   </button>
                   <Link
                     className="btn btn-sm btn-outline-secondary ms-2"
+                    to={`/partners?productTypeId=${type.id}`}
+                  >
+                    Parceiros
+                  </Link>
+                  <Link
+                    className="btn btn-sm btn-outline-secondary ms-2"
                     to={`/financial/plans?typeId=${type.id}`}
                   >
                     Modelo financeiro

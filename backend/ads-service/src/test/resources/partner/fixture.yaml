@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: partner-qa-catalog
+      author: fixture
+      preConditions:
+        - onFail: HALT
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: true
+            sql: |
+              CREATE TABLE product_type_definition (id BIGINT PRIMARY KEY) ENGINE=InnoDB;
+              CREATE TABLE product (id BIGINT PRIMARY KEY, product_type_id BIGINT) ENGINE=InnoDB;
+              INSERT INTO product_type_definition VALUES (971), (972);
+              INSERT INTO product VALUES (971,972), (972,972);
+  - include:
+      file: db/changelog/changesets/2026-12-03-product-partners.yaml

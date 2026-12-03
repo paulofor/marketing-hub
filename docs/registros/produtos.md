@@ -297,3 +297,9 @@ e a reler a inclusão antes de selecionar o tipo. A validação local cobriu bas
 um único envio aceito, busca, seleção e o tipo ativo anterior, em desktop e dois celulares
 emulados, com IDs sintéticos distintos. O percurso de Jaspe com conflito e nova tentativa
 também passou. A aplicação de gestão continua sendo uma entrega futura de um produto específico.
+
+## 2026-12-03 — Parceiros de fabricação e entrega para Jaspe
+
+O catálogo e o banco confirmaram Jaspe (#8) em avaliação, com zero produtos. Os fabricantes da pesquisa estavam no texto da base. O cadastro agora permite organizar candidatos no tipo e atribuir a mesma ficha a produtos distintos, com responsabilidade própria em cada vínculo. O contrato de leitura pode ser usado no planejamento de Argos, Dédalo e Plutus sem atribuir a um parceiro uma cotação, autorização ou SKU inexistentes.
+
+Na sandbox, um fabricante e um transportador sintéticos compuseram o ecossistema de Jaspe. A perda da confirmação do primeiro vínculo foi recuperada sem duplicidade. A alteração da função e a remoção em um segundo produto preservaram os outros vínculos. O ensaio incluiu concorrência por nome, recarga e navegação em desktop e celular com MySQL 5.7. As hipóteses comerciais continuam sem medição. [Matriz e reprodução](../homologacao/ecossistema-parceiros.md).

@@ -39,6 +39,7 @@ import PdeFirstFoldCopyEditorPage from "./pages/product/PdeFirstFoldCopyEditorPa
 import ProductOrganicVideoPlanPage from "./pages/product/ProductOrganicVideoPlanPage";
 import ProductAdsPage from "./pages/product/ProductAdsPage";
 import ProductScientificArticlesPage from "./pages/product/ProductScientificArticlesPage";
+import PartnerDirectoryPage from "./pages/partner/PartnerDirectoryPage";
 import ProductTypeCatalogPage from "./pages/productType/ProductTypeCatalogPage";
 import ProductDiscoveryPage from "./pages/productDiscovery/ProductDiscoveryPage";
 import ProductDiscoveryCycleDetailPage from "./pages/productDiscovery/ProductDiscoveryCycleDetailPage";
@@ -292,6 +293,7 @@ export default function App() {
                 path="/products/in-play"
                 element={<ProductsInPlayPage />}
               />
+              <Route path="/partners" element={<PartnerDirectoryPage />} />
               <Route
                 path="/product-types"
                 element={<ProductTypeCatalogPage />}

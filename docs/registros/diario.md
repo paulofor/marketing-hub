@@ -169,3 +169,7 @@ O kit ainda procurava a versão histórica da cadeia, embora a execução estive
 adotada. A correção reaproveita o recibo da passagem para disponibilizar o acesso privado e
 indica Dédalo como responsável pela prova antes da revisão de Psique. A homologação continua
 vinculada à mesma candidata e aos seus próprios pacotes. [Matriz de verificação](../homologacao/continuidade-kit-privado-capella-4057.md).
+
+## 03/12/2026 — Preparação dos parceiros de Jaspe
+
+A operação pode preparar candidatos a fabricar e entregar enquanto Jaspe está em avaliação. O ensaio local confirmou que uma empresa pode atender vários produtos com funções distintas e manter um único cadastro. A entrega é administrativa; os custos e a contribuição por venda seguem desconhecidos. [Registro do catálogo](produtos.md#2026-12-03--parceiros-de-fabricação-e-entrega-para-jaspe).

@@ -1,0 +1,136 @@
+openapi: 3.0.3
+info:
+  title: Marketing Hub — parceiros e ecossistemas
+  version: 1.0.0
+  description: Diretório administrativo de parceiros potenciais. O vínculo explicita uma função de planejamento e não constitui homologação, cotação, contratação ou ordem de fabricação.
+paths:
+  /api/partners:
+    get:
+      operationId: listPartners
+      summary: Lista as fichas em ordem alfabética
+      responses:
+        "200":
+          description: Diretório compartilhado
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Partner" }
+    post:
+      operationId: createPartner
+      summary: Cadastra uma ficha independente de tipo ou produto
+      requestBody: { $ref: "#/components/requestBodies/Partner" }
+      responses:
+        "201": { $ref: "#/components/responses/Saved" }
+        "400": { description: Ficha incompleta ou fora dos limites }
+        "409": { description: Nome já cadastrado }
+  /api/partners/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    put:
+      operationId: updatePartner
+      summary: Atualiza a ficha preservando suas associações
+      requestBody: { $ref: "#/components/requestBodies/Partner" }
+      responses:
+        "200": { $ref: "#/components/responses/Saved" }
+        "400": { description: Ficha inválida }
+        "404": { description: Parceiro inexistente }
+        "409": { description: Outro parceiro usa o mesmo nome }
+  /api/partners/ecosystems/{scope}/{targetId}:
+    parameters:
+      - { $ref: "#/components/parameters/Scope" }
+      - { $ref: "#/components/parameters/Target" }
+    get:
+      operationId: listPartnerEcosystem
+      summary: Consulta as funções expressamente atribuídas neste destino, inclusive tipos em avaliação
+      responses:
+        "200":
+          description: Vínculos próprios do destino, sem herança implícita do tipo
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [partner, role]
+                  properties:
+                    partner: { $ref: "#/components/schemas/Partner" }
+                    role: { $ref: "#/components/schemas/Role" }
+        "400": { description: Escopo ou identificador inválido }
+        "404": { description: Destino inexistente }
+  /api/partners/ecosystems/{scope}/{targetId}/{partnerId}:
+    parameters:
+      - { $ref: "#/components/parameters/Scope" }
+      - { $ref: "#/components/parameters/Target" }
+      - name: partnerId
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    put:
+      operationId: assignPartnerRole
+      summary: Atribui ou substitui uma função sem duplicar o vínculo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { $ref: "#/components/schemas/Role" }
+      responses:
+        "204": { description: Atribuição persistida }
+        "400": { description: Escopo ou função inválida }
+        "404": { description: Destino ou parceiro inexistente }
+    delete:
+      operationId: detachPartner
+      summary: Retira apenas um vínculo e preserva a ficha
+      responses:
+        "204": { description: Vínculo ausente, inclusive em repetição }
+        "400": { description: Escopo ou identificador inválido }
+        "404": { description: Destino inexistente }
+components:
+  parameters:
+    Scope:
+      name: scope
+      in: path
+      required: true
+      schema: { type: string, enum: [PRODUCT_TYPE, PRODUCT] }
+    Target:
+      name: targetId
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+  requestBodies:
+    Partner:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/PartnerInput" }
+  responses:
+    Saved:
+      description: Ficha persistida
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Partner" }
+  schemas:
+    PartnerInput:
+      type: object
+      required: [name, services]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 191 }
+        services: { type: string, minLength: 1, maxLength: 1000 }
+        contact: { type: string, nullable: true, maxLength: 512 }
+    Partner:
+      allOf:
+        - { $ref: "#/components/schemas/PartnerInput" }
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer, format: int64 }
+    Role:
+      type: string
+      enum: [MANUFACTURING, DELIVERY, MANUFACTURING_AND_DELIVERY]

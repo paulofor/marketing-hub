@@ -8,6 +8,7 @@ import {
   Clapperboard,
   Flag,
   Package,
+  Truck,
   PanelLeftClose,
   PanelLeftOpen,
   PlusCircle,
@@ -87,6 +88,7 @@ const NAV_SECTIONS: NavSection[] = [
         label: "Tipos de produto",
         icon: Tags,
       },
+      { to: "/partners", label: "Parceiros", icon: Truck },
     ],
   },
   {

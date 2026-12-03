@@ -243,6 +243,13 @@ export default function AllProductsPage() {
                     <Pencil size={15} aria-hidden="true" />
                     Editar
                   </Link>
+                  <Link
+                    className="btn btn-sm btn-outline-secondary"
+                    to={`/partners?productId=${product.id}`}
+                    aria-label={`Parceiros de ${displayName}`}
+                  >
+                    Parceiros
+                  </Link>
                   <button
                     className={`btn btn-sm ${nextStatus === "PLAY" ? "btn-success" : "btn-outline-danger"}`}
                     type="button"

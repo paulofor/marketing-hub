@@ -982,3 +982,9 @@ Melhoria reutilizável: concepção e mockup não equivalem a arquivo fabricáve
 bytes e contexto antes de permitir seguir à revisão técnica; sua suíte cobre falhas e outro
 produto/cliente, mantendo consultores anteriores. Resultado técnico não prova fidelidade da cor
 impressa, estética, acabamento ou vendas. O registro de homologação descreve testes e limitações.
+
+### Ecossistemas de parceiros
+
+O cadastro administrativo em `/partners` identifica parceiros potenciais por nome, serviços e contato. Um tipo em avaliação, como Jaspe, pode reunir candidatos antes do primeiro produto. Cada produto monta seu próprio ecossistema, com atribuição explícita de fabricação, entrega ou ambas. A ficha pode atender vários produtos e cada um conserva sua função quando outro vínculo é alterado ou removido.
+
+Para consultar um ecossistema, o backend expõe as fichas vinculadas e suas funções por escopo e ID estável. Uma ficha é fonte de planejamento; homologação de SKU, cotação, margem e autorização de produção continuam exigindo suas próprias evidências. [Contrato do diretório](../swagger/partner-directory-swagger.yaml).

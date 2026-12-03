@@ -128,6 +128,7 @@
     ".local/continuity-4057/mira-compatibility.log",
     "artifacts/ametista-v1/catalogo.png",
     "artifacts/ametista-v1/verificacao.json",
-    "backend/ads-service/target/argos-trends/acceptance.tap"
+    "backend/ads-service/target/argos-trends/acceptance.tap",
+    "backend/ads-service/target/partner-ecosystems/acceptance.tap"
   ]
 }

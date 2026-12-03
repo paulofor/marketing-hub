@@ -1,0 +1,63 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-12-03-partner-directory
+      author: codex
+      preConditions:
+        - onFail: HALT
+        - onError: HALT
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: true
+            sql: |
+              CREATE TABLE ecosystem_partner (
+                id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                name VARCHAR(191) NOT NULL,
+                services VARCHAR(1000) NOT NULL,
+                contact VARCHAR(512) NULL,
+                UNIQUE KEY uk_ecosystem_partner_name (name)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  - changeSet:
+      id: 2026-12-03-partner-type-ecosystem
+      author: codex
+      preConditions:
+        - onFail: HALT
+        - onError: HALT
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: true
+            sql: |
+              CREATE TABLE product_type_definition_partner (
+                target_id BIGINT NOT NULL,
+                partner_id BIGINT NOT NULL,
+                partner_role VARCHAR(32) NOT NULL,
+                PRIMARY KEY (target_id, partner_id),
+                CONSTRAINT fk_type_partner_type FOREIGN KEY (target_id) REFERENCES product_type_definition(id) ON DELETE CASCADE,
+                CONSTRAINT fk_type_partner_partner FOREIGN KEY (partner_id) REFERENCES ecosystem_partner(id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  - changeSet:
+      id: 2026-12-03-partner-product-ecosystem
+      author: codex
+      preConditions:
+        - onFail: HALT
+        - onError: HALT
+        - dbms:
+            type: mysql
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: true
+            sql: |
+              CREATE TABLE product_partner (
+                target_id BIGINT NOT NULL,
+                partner_id BIGINT NOT NULL,
+                partner_role VARCHAR(32) NOT NULL,
+                PRIMARY KEY (target_id, partner_id),
+                CONSTRAINT fk_product_partner_product FOREIGN KEY (target_id) REFERENCES product(id) ON DELETE CASCADE,
+                CONSTRAINT fk_product_partner_partner FOREIGN KEY (partner_id) REFERENCES ecosystem_partner(id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

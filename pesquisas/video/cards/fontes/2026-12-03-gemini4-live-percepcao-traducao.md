@@ -1,0 +1,5 @@
+# Gemini 4 Live e Live Translate
+
+Verificado em 2026-12-03. Anunciados em 02/12. Live: primeira resposta de áudio em 0,39 s, mais de 3x mais rápido que 3.8 Live segundo Google; percepção proativa de câmera/tela em preview; replicação customizada de voz restrita a Tier 3. Translate: mais de 70 idiomas, início abaixo de 2 s em vez de acima de 3 s, redução de eco. Mais de 2.000 vozes preset divulgadas. Preços pagos aproximados por minuto de cada modalidade: Live entrada vídeo US$0,002, áudio US$0,005 e saída áudio US$0,018; Translate entrada US$0,0053, saída US$0,0315, total US$0,0368 se durações iguais. Cobrança por tokens, não garantia de custo integral. Live/Translate em rollout na API e AI Studio, sem pesos abertos confirmados. Não geram vídeo cinematográfico nem alteram lábios. Métricas do fornecedor, sem teste autenticado. Consentimento e privacidade essenciais.
+
+Fontes: https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/ ; https://deepmind.google/models/model-cards/gemini-4-audio/ ; https://aistudio.google.com/docs/pricing ; https://aistudio.google.com/docs/deprecations

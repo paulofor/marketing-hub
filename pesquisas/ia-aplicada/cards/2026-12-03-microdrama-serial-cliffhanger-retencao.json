@@ -1,0 +1,18 @@
+{
+  "cardKey": "microdrama-serial-cliffhanger-retencao",
+  "collection": "video",
+  "title": "Testar microdramas sem confundir audiência com retorno comercial",
+  "finding": "Em oito apps nos EUA, a Sensor Tower estimou alta anual de 93% em usuários ativos mensais e 35% em downloads até o terceiro trimestre de 2026; 68% dos downloads eram pagos. Receita líquida in-app caiu nos três primeiros trimestres e churn médio ficou perto de 60%. Toyota encomendou uma série ao DramaBox.",
+  "mechanism": "Continuidade legítima pode favorecer retorno, mas concorrência e aquisição paga podem absorver ganhos de produção e atenção. Patrocínio narrativo é uma alternativa comercial ainda sem efeito causal demonstrado.",
+  "commercialApplication": "Comparar série curta com vídeo único equivalente e controlar público, oferta, orçamento e janela de atribuição. Medir retorno, CTA, checkout, pagamentos reconciliados, custo por comprador e margem após mídia.",
+  "evidenceStrength": "Moderada para associação entre escala de audiência, aquisição paga e fragilidade da monetização in-app; baixa para causalidade e transferência a anúncios.",
+  "publishedOn": "2026-12-03",
+  "validUntil": "2027-01-17",
+  "experimentHypothesis": "Uma série com episódios de valor próprio e continuidade legítima elevará pagamentos reconciliados por unidade de mídia em relação a vídeo único, sem piorar custo por comprador, rejeição ou margem.",
+  "risks": "Otimizar visualizações em vez de vendas; cliffhanger enganoso; fadiga; dependência de mídia paga; patrocínio não sinalizado.",
+  "limits": "Estimativas observacionais de oito apps nos EUA, sem medir toda a receita fora das lojas. Não isolam efeitos de IA, serialização ou duração. Campanha Toyota sem resultados divulgados. Nenhum resultado interno demonstrado.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/ia-aplicada/cards/fontes/2026-12-03-microdramas-audiencia-receita.md",
+  "sourceTitle": "Fonte revisada — Microdramas: audiência, retenção e receita",
+  "sourceSha256": "60ceca656135b591a2d1fd3cd7d5abfbae433d154cd3ca83a91851a24d26d814"
+}

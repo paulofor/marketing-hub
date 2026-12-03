@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-previsworld-controle-realismo-2026-12",
+  "title": "PrevisWorld — nível de detalhe 3D versus naturalidade",
+  "finding": "Em 50 tarefas ponta a ponta, geração textual direta superou os três níveis de proxy na média de sete dimensões em quatro geradores; L1 foi o melhor entre proxies.",
+  "mechanism": "Agentes constroem cenas Blender em três níveis; maior detalhe preserva restrições, mas pode impor cinemática rígida e conflitar com prompt.",
+  "commercialApplication": "Selecionar condicionamento mínimo suficiente por tomada; comparar geração direta e referência 3D antes de investir em renderização detalhada.",
+  "evidenceStrength": "Preprint de 01/12/2026, tabelas 4–5, repositório e dataset públicos; resultados dos autores.",
+  "experimentHypothesis": "Em 20 cenas próprias, comparar direto, L1 e L3 com avaliação cega de fidelidade, naturalidade, estética e custo por aprovação.",
+  "risks": "Dataset CC BY-NC 4.0; direitos de vídeos originais não concedidos; métricas não equivalem a conversão comercial.",
+  "limits": "Baseline nativo usa texto, não acesso equivalente às referências originais; não generalizar a todas as cenas.",
+  "sourceSha256": "3a70bc45b79cf549ebb104fbde6668250eb53224e87f46edda7ba00b6e1b3d57",
+  "sourceTitle": "PrevisWorld — nível de detalhe 3D versus naturalidade",
+  "validUntil": "2027-03-03",
+  "collection": "video",
+  "publishedOn": "2026-12-03",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-12-03-previsworld-controle-realismo.md"
+}

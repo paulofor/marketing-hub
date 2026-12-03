@@ -1,0 +1,18 @@
+{
+  "cardKey": "design-sonoro-spotting-antes-selecao-audio",
+  "collection": "video",
+  "title": "Marcar eventos sonoros antes de selecionar ou gerar efeitos",
+  "finding": "Em 13 profissionais, autoria percebida (0–10) foi 8,69 sem assistência, 5,00 com recomendação de gravações, 5,23 com geração e 8,21 com marcação de eventos. Spotting não diferiu significativamente do trabalho sem assistência.",
+  "mechanism": "Separar planejamento sonoro de fornecimento de material pode preservar controle criativo; a qualidade do áudio também pode influenciar as avaliações.",
+  "commercialApplication": "Apolo deve testar uma trilha de eventos com duração, intenção e seleção editável de efeitos licenciados ou gerados antes da montagem final.",
+  "evidenceStrength": "Preprint; comparação intraparticipantes contrabalanceada, N=13, cena única; spotting simulado por especialistas.",
+  "publishedOn": "2026-12-03",
+  "validUntil": "2027-01-17",
+  "experimentHypothesis": "Comparar montagem automática com fluxo de spotting editável, medindo retrabalho, tempo, autoria percebida e aprovação cega do áudio; avaliar retenção e pagamentos separadamente.",
+  "risks": "Não presumir equivalência por ausência de significância, nem atribuir efeitos à origem sintética isoladamente; verificar licenças e adequação sonora.",
+  "limits": "Não mediu prazer do público, conversão ou desempenho de spotting automático; modo híbrido de busca por referência sintética avaliado apenas em demonstração por cinco profissionais.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/design-experiencia/cards/fontes/2026-12-03-spotting-design-sonoro.md",
+  "sourceTitle": "Design sonoro: marcar eventos antes de fornecer sons",
+  "sourceSha256": "2684776c6c39313f4b7a52d3ef04c458f5709054a18d7a40e63db65919f02f09"
+}

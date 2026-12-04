@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-sparkstreamer-h3-inferencia-local-2026-12",
+  "title": "SparkStreamer — geração audiovisual incremental e inferência local",
+  "finding": "A Alibaba publicou em 04/12 código e pesos de adaptação H3; 20 s de vídeo em 96,62 s em quatro RTX 5090, contra 2250 s no H3 original.",
+  "mechanism": "Destilação para quatro passos, atenção esparsa, quantização MXFP8 e geração causal em blocos de 0,7 s, com integração vLLM-Omni.",
+  "commercialApplication": "Explorar infraestrutura própria de geração audiovisual e mensurar custo por clipe aprovado.",
+  "evidenceStrength": "Preprint de 02/12, publicação do código em 04/12 e benchmark dos autores; documentação e model card verificados.",
+  "experimentHypothesis": "Comparar H3 original e SparkStreamer em 20 cenas de produto, medindo tempo total, qualidade e sincronização.",
+  "risks": "Pesos sujeitos à licença comunitária MiniMax H3, com restrições territoriais e comerciais; não confundir código Apache com licença dos pesos.",
+  "limits": "Execução em uma RTX 5090 demonstrada (6,6 s em 126,7 s), mas transformer merged necessário não foi publicado. Não é tempo real.",
+  "sourceSha256": "66d521593be798703d855b9994b4101232bb999f31251507aae5d2596641a877",
+  "sourceTitle": "SparkStreamer — geração audiovisual incremental e inferência local",
+  "validUntil": "2027-03-04",
+  "collection": "video",
+  "publishedOn": "2026-12-04",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-12-04-sparkstreamer-h3-inferencia-local.md"
+}

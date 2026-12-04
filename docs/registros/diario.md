@@ -173,3 +173,7 @@ vinculada à mesma candidata e aos seus próprios pacotes. [Matriz de verificaç
 ## 03/12/2026 — Preparação dos parceiros de Jaspe
 
 A operação pode preparar candidatos a fabricar e entregar enquanto Jaspe está em avaliação. O ensaio local confirmou que uma empresa pode atender vários produtos com funções distintas e manter um único cadastro. A entrega é administrativa; os custos e a contribuição por venda seguem desconhecidos. [Registro do catálogo](produtos.md#2026-12-03--parceiros-de-fabricação-e-entrega-para-jaspe).
+
+## 04/12/2026 — preparação privada da Vega
+
+Na execução 103, a especificação 924 e a homologação 931 permaneciam aceitas. O protótipo recuperado da solicitação 4086 permitiu testar orientação por cor, salvamento, retomada e recuperação no navegador. A preparação local liga essa entrega à tarefa de Dédalo e à avaliação de Psique. A passagem da execução publicada e o impacto comercial dependem de evidências próprias. [Registro](../homologacao/turmalina-desenvolvimento-4110.md).

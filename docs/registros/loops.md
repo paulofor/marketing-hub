@@ -11829,6 +11829,8 @@ Matriz e limites: docs/homologacao/vega-bloqueio-resumo-humano-2026-11-17.md.
   por nome/ID. Testar caso Vega, outra identidade e tipo legado. Hash não valida significado.
 - [Homologação e estado de adoção](../homologacao/turmalina-value-delivery-v1.md).
 
+Em 04/12 a execução 103 apresentou o bloqueio inverso. Uma especificação de recorte e sua homologação privada já estavam aceitas, mas faltava uma atividade que entregasse o software a Psique. A prova integral continuava sendo exigida para iniciar o teste do recorte. O subprocesso v1 vincula a candidata privada aos arquivos, testes e execução e preserva o gate de produto completo. A regressão exercita adoção histórica, outro produto Turmalina, replay, divergência do software servido e decisão final independente. [Homologação da Vega](../homologacao/turmalina-desenvolvimento-4110.md).
+
 ## LOOP-BPM-CICLO-RETIRADO-SEM-CONTINUIDADE — 22/11/2026
 
 - Evidência: ciclo aberto fixado na cadeia histórica; processo retirado sem ficha. Navegar para a

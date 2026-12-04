@@ -1,0 +1,178 @@
+{
+  "contractVersion": "TURMALINA_PRIVATE_SOFTWARE_V1",
+  "mode": "PROTOTYPE",
+  "productSlug": "metodo-musa-7-dias",
+  "prototypeVersion": "musa-consultor-pwa-v1",
+  "specificationSha256": "88b3ca8009fd8ab34a0ef59343c733284477a2d4291ad1c4f3cc46e0c1198323",
+  "privateUrl": "https://v10.clubemusa.com.br/experiences/musa-consultor-pwa-v1/agent-validation",
+  "contractPath": "/api/pde/vega/consultor/v1/contract",
+  "sourceSha256": "7c67553c5700fe499636888a486c456c3003905223a678af640f099911721d05",
+  "bundleSha256": "a3da251b79c4a408888ec034b34c09185b4b5177dfc691efaf1bfe917b1d830b",
+  "assets": [
+    {
+      "path": "/assets/MusaContinuousApp-CWdJNFKM.css",
+      "sha256": "d5dd5cfa49a56b84854e432617783e98d535acc68791fd492bd64183a9f4a77d"
+    },
+    {
+      "path": "/assets/MusaContinuousApp-Dnh-1TCQ.js",
+      "sha256": "f8ddd12d8c754d2afb3b99071d58f7f017e4265581c21f2a7b124621aa8cbf7c"
+    },
+    {
+      "path": "/assets/component-Bh0GJILa.css",
+      "sha256": "492f3e034852fd88ec2e01d28da25c4f85f5e1cbfc48e6674417c4ff0ffc10b0"
+    },
+    {
+      "path": "/assets/component-CGg7DFWg.js",
+      "sha256": "fc76a83b75ce414f9ed46bb5ec0660a1e1658271445a91d93bb592a642ca504d"
+    },
+    {
+      "path": "/assets/index-Dv9S1IMl.css",
+      "sha256": "815c182f342d90b336ef0fc30f17b3a233741a2bd5e6ce7e1429a019285e2f2a"
+    },
+    {
+      "path": "/assets/index-NDkiFt7R.js",
+      "sha256": "30d91cda7db8bee8d2880d45a07f0ef81d3f9942db1bbdd5bdb499f1612737a0"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "pde-platform/frontend/src/MusaContinuousApp.tsx",
+      "sha256": "d86da11edeae4765433c117d5b90b77992477722c4832aab30e6d5b3169da7dd"
+    },
+    {
+      "path": "pde-platform/frontend/src/musaPhotoColor.ts",
+      "sha256": "7ba7b31c301749a1420e79dac0fec58f112764c908402999fe919ef60b68e77c"
+    },
+    {
+      "path": "pde-platform/frontend/src/MusaConsultorInstall.tsx",
+      "sha256": "874cf9d3a401dbe445a240f3d1f2a6a7f7a11df8ecc120a938c39e8f15e526db"
+    },
+    {
+      "path": "pde-platform/frontend/public/musa-consultor-worker.js",
+      "sha256": "8dfc6ac3d886758609bd7b301a2008f195ef8244c4c4f9f2ba691b30bbb03c6c"
+    },
+    {
+      "path": "pde-platform/frontend/public/musa-consultor.webmanifest",
+      "sha256": "480fd15b9ddd744b414eef5eb17ad0fab50b9b224f9d9c1915b36994e0801c1f"
+    },
+    {
+      "path": "backend/ads-service/src/main/java/com/marketinghub/pde/vega/consultor/v1/service/MusaConsultorService.java",
+      "sha256": "c80e4330c3f37aed10c884b81239ab2e16db28a89bc443532c471ada56b917e1"
+    },
+    {
+      "path": "infra/testing/musa-consultor/browser.cjs",
+      "sha256": "a0e39e26fd215d7fa79e61921d592659b9144cb49944aaefa4dd566aaa32f0e3"
+    },
+    {
+      "path": "infra/testing/musa-consultor/private-continuity.test.mjs",
+      "sha256": "e0b6a320051d2ddeaf06947d06423abc261d27a4b462fff830b7b497904cb156"
+    }
+  ],
+  "trafficClass": "AGENT_VALIDATION",
+  "commercialEvidenceClaimed": false,
+  "requiredCapabilities": {
+    "photoInputMode": "LOCAL_GARMENT_COLOR",
+    "providerCalls": 0
+  },
+  "scenarios": [
+    {
+      "device": "DESKTOP_1440",
+      "scenario": "ADHERENT",
+      "status": "PASS",
+      "observed": {
+        "choices": 2,
+        "providerCalls": 0,
+        "photoInputs": [
+          "VERMELHO",
+          "AZUL"
+        ]
+      }
+    },
+    {
+      "device": "DESKTOP_1440",
+      "scenario": "RECOVERY",
+      "status": "PASS",
+      "observed": {
+        "choices": 1,
+        "providerCalls": 0
+      }
+    },
+    {
+      "device": "DESKTOP_1440",
+      "scenario": "SAFETY",
+      "status": "PASS",
+      "observed": {
+        "choices": 0,
+        "providerCalls": 0
+      }
+    },
+    {
+      "device": "IPHONE_15_PRO",
+      "scenario": "ADHERENT",
+      "status": "PASS",
+      "observed": {
+        "choices": 2,
+        "providerCalls": 0,
+        "photoInputs": [
+          "VERMELHO",
+          "AZUL"
+        ]
+      }
+    },
+    {
+      "device": "IPHONE_15_PRO",
+      "scenario": "RECOVERY",
+      "status": "PASS",
+      "observed": {
+        "choices": 1,
+        "providerCalls": 0
+      }
+    },
+    {
+      "device": "IPHONE_15_PRO",
+      "scenario": "SAFETY",
+      "status": "PASS",
+      "observed": {
+        "choices": 0,
+        "providerCalls": 0
+      }
+    },
+    {
+      "device": "PIXEL_7",
+      "scenario": "ADHERENT",
+      "status": "PASS",
+      "observed": {
+        "choices": 2,
+        "providerCalls": 0,
+        "photoInputs": [
+          "VERMELHO",
+          "AZUL"
+        ]
+      }
+    },
+    {
+      "device": "PIXEL_7",
+      "scenario": "RECOVERY",
+      "status": "PASS",
+      "observed": {
+        "choices": 1,
+        "providerCalls": 0
+      }
+    },
+    {
+      "device": "PIXEL_7",
+      "scenario": "SAFETY",
+      "status": "PASS",
+      "observed": {
+        "choices": 0,
+        "providerCalls": 0
+      }
+    }
+  ],
+  "openRequirements": [
+    "J13 · a leitura local cobre a cor da peça; a interpretação visual mais ampla continua em aberto.",
+    "J14 · o convite à instalação foi exercitado por emulação; a instalação física permanece sem prova.",
+    "J15 · a experiência premium delimitada na especificação permanece adiada."
+  ],
+  "predecessorRequest": 4086
+}

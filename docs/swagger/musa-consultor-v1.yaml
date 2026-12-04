@@ -48,10 +48,10 @@ paths:
               type: object
               required: [action, payload]
               properties:
-                action: {type: string, enum: [consent, draft, generate, save, event]}
+                action: {type: string, enum: [consent, draft, preference, generate, save, event]}
                 payload:
                   type: object
-                  description: 'consent: accepted=true. draft: revision, answers. generate: operationKey (16–80 alfanuméricos/hífen), revision, answers, parentChoiceId opcional. save: operationId, revision. event: operationId, eventType. occasion<=160; existingSelection/stylePreference/reflection<=300. Reflection opcional.'
+                  description: 'consent: accepted=true. draft: revision, answers. preference: revision, value do catálogo ou cadeia vazia para retirar a preferência lembrada, preservando rascunhos e escolhas. generate: operationKey (16–80 alfanuméricos/hífen), revision, answers, parentChoiceId e photoColor opcionais. photoColor recebe somente a categoria de cor calculada localmente (VERMELHO, LARANJA, AMARELO, VERDE, AZUL, ROXO, NEUTRA), sem envio de mídia. save: operationId, revision. event: operationId, eventType. occasion<=160; existingSelection/stylePreference/reflection<=300. Reflection opcional.'
       responses:
         '200': {description: Operação persistida, inclusive bloqueio funcional sem cartão; replay devolve resultado existente}
         '409': {description: Revisão antiga, chave com outra entrada, recurso alheio ou limite técnico}

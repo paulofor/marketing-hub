@@ -1336,3 +1336,11 @@ Dédalo mantém a especificação; a materialização precisa do fluxo versionad
 provas. Mudanças no catálogo ou na Big Idea só orientam novas execuções, sem reescrever o passado.
 Preço, assinatura, publicação e mídia conservam seus contratos e autorizações específicos.
 [Matriz, causa e limites](../homologacao/turmalina-value-delivery-v1.md).
+
+### Desenvolvimento dos produtos Turmalina no Processo 3
+
+Para o tipo Consultor PWA com IA, o aceite da especificação de Dédalo inicia o subprocesso de desenvolvimento de software v1. A chamada fixa produto, cadeia, ciclo, execução de origem e impressão digital das histórias. Uma execução anterior com especificação já aceita pode aderir pelo histórico do próprio produto. A adesão preserva as atividades e os custos registrados.
+
+Dédalo entrega fontes, testes e uma candidata privada utilizável. Uma compilação previamente testada pode ser reaproveitada quando correspondem produto, especificação, fase e origem aprovada. O backend confere o código servido, a identidade da versão e os controles privados. O painel da execução mostra a chamada, a tarefa de Dédalo, as provas de uso, os limites e a URL que Psique pode abrir.
+
+Psique avalia os três cenários da compilação entregue. O parecer privado se refere ao escopo construído. O gate comercial continua exigindo a proposta integral, sua cobertura executada e as revisões independentes. A preparação final usa o mesmo subprocesso mediante decisão explícita sobre o protótipo aprovado. A decisão conserva as três referências de Psique e a fonte do protótipo. A versão final deve comprovar cada critério original, incluindo os requisitos adiados. A entrega privada mantém a segregação de tráfego, testes e custos.

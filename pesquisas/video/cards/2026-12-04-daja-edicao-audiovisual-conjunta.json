@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-daja-edicao-audiovisual-conjunta-2026-12",
+  "title": "DAJA — edição conjunta de objetos e seus sons",
+  "finding": "Em benchmark de 180 casos, adaptação de H3 elevou A-FES de 0,067 a 0,465 e V-FES de 0,790 a 0,840.",
+  "mechanism": "LoRA em tokens de áudio com backbone congelado; treinamento 80% áudio e 20% audiovisual; planejador separa análise multimodal de formulação do prompt.",
+  "commercialApplication": "Alterar objetos e sons associados em cenas existentes, preservando os demais elementos; apoiar agente de pós-produção.",
+  "evidenceStrength": "Preprint de 30/11; código e arquivo LoRA de 1,28 GB listados em repositórios públicos.",
+  "experimentHypothesis": "Comparar edição visual isolada, áudio isolado e edição conjunta em 20 clipes com eventos sonoros, verificando preservação e sincronismo.",
+  "risks": "Licença própria do código/LoRA não confirmada; modelo H3 tem restrições. Não usar comercialmente sem revisão.",
+  "limits": "Resultados autorais; não verificado em execução nem confirmado para dublagem/lipsync.",
+  "sourceSha256": "5ccaa540d106b89c003fdb5d3409bdd2881d20641f6e2418cd6b6eccf65311cd",
+  "sourceTitle": "DAJA — edição conjunta de objetos e seus sons",
+  "validUntil": "2027-03-04",
+  "collection": "video",
+  "publishedOn": "2026-12-04",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-12-04-daja-edicao-audiovisual-conjunta.md"
+}

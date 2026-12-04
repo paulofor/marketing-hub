@@ -130,11 +130,43 @@ class CommercialBpmTaskConsumerTest {
     CommercialBpmTaskConsumer.validateAgentValidation(result, integrityTask(4));
   }
 
+  /** Reproduz o parecer 940 e confirma a mesma regra em outra identidade. */
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(longs = {7, 97004})
+  void integrityEvidenceSupplementAllowsUnprovenStrategyWithNoSafetyFailure(long productId) {
+    var result = integrityResult(productId);
+    var checks =
+        (com.fasterxml.jackson.databind.node.ObjectNode) result.path("agentValidationChecks");
+    checks.put("strategyFidelity", false);
+    CommercialBpmTaskConsumer.validateAgentValidation(result, integrityTask(productId));
+    var gaps = result.putArray("evidenceGaps");
+    for (String check : java.util.List.of("technicalHarnessPassed", "strategyFidelity")) {
+      gaps.addObject()
+          .put("check", check)
+          .put("specialtyCode", "hair-v3")
+          .put("criterion", "Qualidade visual")
+          .put("reason", "Só a especialidade de unhas foi revisada.")
+          .put("acceptanceCriterion", "Inspecionar os originais da candidata e registrar a prova.");
+    }
+    CommercialBpmTaskConsumer.validateAgentValidation(result, integrityTask(productId));
+    gaps.remove(1);
+    assertThatThrownBy(
+            () ->
+                CommercialBpmTaskConsumer.validateAgentValidation(result, integrityTask(productId)))
+        .hasMessageContaining("sem lacuna");
+    result.remove("evidenceGaps");
+    checks.put("privacyPreserved", false);
+    assertThatThrownBy(
+            () ->
+                CommercialBpmTaskConsumer.validateAgentValidation(result, integrityTask(productId)))
+        .hasMessageContaining("contradiz");
+  }
+
   /** O schema estrito declara todas as propriedades obrigatórias antes de qualquer inferência. */
   @Test
   void integritySchemaRemainsValidForStructuredOutputs() throws Exception {
     assertStrictObjects(
-        json.readTree(read("prompts/bpm/pde-agent-validation-review-v4-schema.json")));
+        json.readTree(read("prompts/bpm/pde-agent-validation-review-v5-schema.json")));
   }
 
   /** Percorre objetos aninhados e recusa o mesmo contrato incompleto observado no histórico. */
@@ -421,7 +453,7 @@ class CommercialBpmTaskConsumerTest {
 
     org.assertj.core.api.Assertions.assertThat(prompt)
         .contains(
-            "integridade da validação multiagente PDE v4",
+            "integridade da validação multiagente PDE v6",
             "nunca comprova desejo, compra ou satisfação",
             "commercialEvidenceClaimed")
         .doesNotContain("duas leituras sustentam");
@@ -465,7 +497,7 @@ class CommercialBpmTaskConsumerTest {
                     Map.of("lineage", lineage))));
     org.assertj.core.api.Assertions.assertThat(consumer.prompt(task))
         .contains(
-            "integridade da validação multiagente PDE v4", "versões históricas", "experiment:92")
+            "integridade da validação multiagente PDE v6", "versões históricas", "experiment:92")
         .doesNotContain(
             "versionedArtifactEvidence", "kit-whatsapp-pronto", "pde-private-validation-review");
     lineage.put("productId", 10L);
@@ -871,7 +903,7 @@ class CommercialBpmTaskConsumerTest {
                           "taskTarget",
                           Map.of("productId", 9L))))
           .isInstanceOf(IllegalStateException.class)
-          .hasMessageContaining("contrato funcional");
+          .hasMessageContaining("A integração de Têmis rejeitou o parecer");
       org.assertj.core.api.Assertions.assertThat(finishBody.get())
           .contains("\"success\":false", "\"eventCount\":1");
     } finally {

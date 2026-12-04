@@ -70,7 +70,7 @@ class CommercialBpmCycleIntegrationTest {
       assertThat(controls.path("criteria").size()).isEqualTo(7);
       pdeContext.put("operationalControlEvidence", controls);
     }
-    String revision = hasControls ? "v5" : "v4";
+    String revision = "v6";
     var task =
         Map.of(
             "taskId",
@@ -107,6 +107,7 @@ class CommercialBpmCycleIntegrationTest {
     expected.put("contractVersion", "PDE_TEMIS_AGENT_VALIDATION_V1");
     expected.put("decision", "APPROVED");
     expected.put("remediationKind", "NONE");
+    expected.putArray("evidenceGaps");
     expected.put(
         "commercialRationale",
         "Parecer simulado sobre provas locais reais, sem alegação humana ou venda.");
@@ -142,6 +143,7 @@ class CommercialBpmCycleIntegrationTest {
     expected.putArray("requiredChanges");
     Files.writeString(directory.resolve("expected.json"), expected.toString());
     Files.writeString(directory.resolve("expected-revision.txt"), revision);
+    Files.writeString(directory.resolve("expected-controls.txt"), Boolean.toString(hasControls));
     Path model = directory.resolve("model.py");
     Files.writeString(
         model,
@@ -158,7 +160,7 @@ class CommercialBpmCycleIntegrationTest {
         assert re.fullmatch(schema['properties']['sourceReference']['pattern'],expected['sourceReference'])
         assert 'versionedArtifactEvidence' not in prompt
         assert 'integridade da validação multiagente PDE '+revision in prompt
-        if revision=='v5':
+        if (root/'expected-controls.txt').read_text()=='true':
             assert 'LOCAL_MYSQL57_WITH_CONTEXT_TEST_DOUBLES' in prompt
             assert 'CONCURRENT_SINGLE_CONSUMPTION' in prompt
             assert 'testReceiptSha256' in prompt

@@ -2341,6 +2341,20 @@
         },
         {
           "artifactType": "PROMPT",
+          "name": "Revisão PDE com encaminhamento de provas",
+          "version": "bpm-v6",
+          "path": "meta-ad-approver-worker/src/main/resources/prompts/bpm/pde-agent-validation-review-v6.md",
+          "description": "Distingue risco, defeito observado e lacuna de prova. Exige escopo, critério, motivo e condição de aceite para encaminhamento pelo backend."
+        },
+        {
+          "artifactType": "OUTPUT_SCHEMA",
+          "name": "Parecer PDE com lacunas de prova rastreáveis",
+          "version": "bpm-v5",
+          "path": "meta-ad-approver-worker/src/main/resources/prompts/bpm/pde-agent-validation-review-v5-schema.json",
+          "description": "Vincula cada lacuna do parecer à especialidade, ao critério bloqueado e à prova exigida para nova revisão independente."
+        },
+        {
+          "artifactType": "PROMPT",
           "name": "Revisão independente da comunicação visual",
           "version": "v1",
           "path": "meta-ad-approver-worker/src/main/resources/prompts/image-studio/v1/review.md",

@@ -94,3 +94,11 @@ gastos ou sinais de venda. [Verificação e aprendizado do catálogo](../registr
 ## 02/12/2026 — Radar de tendências, solicitação 4080
 
 Argos passou na homologação da coleta diária de sinais anteriores a uma oferta. A pergunta de negócio é se um tema que ganhou atenção revela uma dúvida editorial ou uma necessidade ainda mal atendida. A preparação de pesquisa conserva a matéria que motivou a pergunta. O teste local verificou a passagem e a procedência, sem ativação comercial ou resultado de venda atribuído.
+
+## 04/12/2026 — Capella, revisão independente #940
+
+A validação interna de Capella ainda depende de provas dos limites e da recuperação do kit,
+além do parecer visual sobre cinco especialidades. A homologação e os pareceres aceitos
+continuam no ciclo 20. O fluxo de complemento identifica Dédalo e Psique, preserva o parecer
+original e mantém a decisão de passagem com a revisão independente de Têmis e o backend.
+[Diagnóstico, aceite e regressão](../homologacao/capella-review-evidence-4109.md).

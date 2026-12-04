@@ -42,6 +42,109 @@ import org.springframework.web.server.ResponseStatusException;
 /** Responsabilidade: comprovar autoria, segregação e ciclo de vida das tarefas dos agentes. */
 class AgentTaskServiceTest {
 
+  /** Recupera a passagem da #940 e conserva duas tarefas mesmo ao repetir o comando. */
+  @Test
+  void preservedKitReviewRoutesEvidenceTwiceWithoutRewritingOrDuplicating() throws Exception {
+    var repository = mock(AgentTaskRepository.class);
+    var agents = mock(AgentRepository.class);
+    var service = service(repository, agents, Clock.systemUTC());
+    var temis = agent(9L, "meta-ad-approver", "Têmis");
+    var psique = agent(8L, "customer-agent", "Psique");
+    var dedalo = agent(7L, "landing-generator", "Dédalo");
+    when(agents.findByAgentKey("meta-ad-approver")).thenReturn(Optional.of(temis));
+    when(agents.findByAgentKey("customer-agent")).thenReturn(Optional.of(psique));
+    when(agents.findByAgentKey("landing-generator")).thenReturn(Optional.of(dedalo));
+    var definition = process("PUBLISHED", "Têmis");
+    definition.setId(127L);
+    definition.setProcessCode("pde-construction-approval");
+    String reference = "experiment:113";
+    String version = "capella-beleza-v4";
+    var review = processTask(940L, temis, definition, "commercialIntegrityReview", "BLOCKED");
+    var technical = processTask(936L, psique, definition, "technicalHomologation", "COMPLETED");
+    var visual = processTask(937L, psique, definition, "psiqueAdherent", "COMPLETED");
+    for (var task : List.of(review, technical, visual)) task.setSourceReference(reference);
+    review.setBlockerCategory("TECHNICAL_FAILURE");
+    review.setExecutionError("Resposta de Têmis reprovada pelo contrato funcional.");
+    var mapper = new ObjectMapper();
+    var outcome =
+        mapper
+            .createObjectNode()
+            .put("contractVersion", "PDE_TEMIS_AGENT_VALIDATION_V1")
+            .put("decision", "BLOCKED")
+            .put("remediationKind", "EVIDENCE_SUPPLEMENT")
+            .put("prototypeVersion", version)
+            .put("sourceReference", reference)
+            .put("productId", 7)
+            .put("humanEvidenceClaimed", false)
+            .put("commercialEvidenceClaimed", false);
+    var checks = outcome.putObject("agentValidationChecks");
+    for (String check :
+        List.of(
+            "sameProductAndVersion",
+            "criteriaPredeclared",
+            "threeScenarioReviewsApproved",
+            "syntheticEvidenceLabeled",
+            "internalTrafficSegregated",
+            "privacyPreserved",
+            "paymentDisabled",
+            "publicationDisabled",
+            "campaignDisabled",
+            "zeroMediaSpend",
+            "noHumanOrCommercialClaim")) checks.put(check, true);
+    checks.put("technicalHarnessPassed", false).put("strategyFidelity", false);
+    String rawReview = outcome.toString();
+    review.setResultJson(rawReview);
+    technical.setResultJson(
+        mapper
+            .createObjectNode()
+            .put("fixtureContract", "PDE_PRIVATE_KIT_FIXTURES_V1")
+            .put("profileCode", "beauty-v3")
+            .put("prototypeVersion", version)
+            .put("sourceReference", reference)
+            .put("productId", 7)
+            .toString());
+    visual.setResultJson(
+        """
+        {"decision":"APPROVED","prototypeVersion":"capella-beleza-v4","scenarioCode":"ADHERENT",
+         "visualQuality":{"assessments":[{"evidenceId":1521}]}}
+        """);
+    visual.setExecutionPrompt(
+        """
+        Contexto {"agentScenarioExecution":{"sourceReference":"experiment:113",
+         "prototypeVersion":"capella-beleza-v4","scenarios":[{"scenarioCode":"ADHERENT",
+         "screenshotEvidenceIds":[1521],"visualReferences":{"profileCode":"nails-v3"}}]},
+         "restante":"congelado"}
+        """);
+    when(repository.findByProcessDefinitionIdAndSourceReferenceOrderByCreatedAtAscIdAsc(
+            127L, reference))
+        .thenReturn(List.of(technical, visual, review));
+    when(repository.findLockedById(940L)).thenReturn(Optional.of(review));
+    var delegated = new java.util.ArrayList<AgentTask>();
+    when(repository.findBySourceReferenceOrderByCreatedAtAscIdAsc("pde-review-evidence:940"))
+        .thenAnswer(invocation -> List.copyOf(delegated));
+    when(repository.save(any(AgentTask.class)))
+        .thenAnswer(
+            invocation -> {
+              AgentTask task = invocation.getArgument(0);
+              task.setId(950L + delegated.size());
+              delegated.add(task);
+              return task;
+            });
+    var first = service.routePreservedPdeReviewEvidence(127L, 7L, reference);
+    assertThat(first)
+        .hasValueSatisfying(
+            action ->
+                assertThat(action)
+                    .contains("Dédalo · tarefa #950", "Psique · tarefa #951", "hair-v3")
+                    .doesNotContain("nails-v3"));
+    assertThat(service.routePreservedPdeReviewEvidence(127L, 7L, reference)).isEqualTo(first);
+    assertThat(delegated).hasSize(2).allMatch(task -> "PENDING".equals(task.getStatus()));
+    assertThat(review.getResultJson()).isEqualTo(rawReview);
+    assertThat(review.getStatus()).isEqualTo("BLOCKED");
+    assertThat(technical.getStatus()).isEqualTo("COMPLETED");
+    assertThat(service.routePreservedPdeReviewEvidence(127L, 9L, reference)).isEmpty();
+  }
+
   /** Entrega artefatos históricos para ajuste sem promovê-los a resultados aceitos do destino. */
   @ParameterizedTest
   @ValueSource(strings = {"deliverables", "prototypeCorrection"})

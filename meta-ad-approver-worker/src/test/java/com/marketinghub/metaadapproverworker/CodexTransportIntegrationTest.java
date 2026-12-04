@@ -31,11 +31,18 @@ class CodexTransportIntegrationTest {
     assertThat(directory.resolve("attempts.txt")).doesNotExist();
   }
 
-  /** Percorre Mira, outra identidade e a revisão legada com auditoria e custo consistentes. */
+  /** Percorre aprovações, lacunas e a revisão legada com auditoria e custo consistentes. */
   @ParameterizedTest
-  @CsvSource({"10,99,6,false", "8017,9017,7017,false", "9,88,4,true"})
+  @CsvSource({
+    "10,99,6,false,false",
+    "8017,9017,7017,false,false",
+    "9,88,4,true,false",
+    "7,113,20,false,true",
+    "8017,9017,7017,false,true"
+  })
   void reportsIndependentReviewThroughCompatibleTransport(
-      long product, long experiment, long cycle, boolean legacy) throws Exception {
+      long product, long experiment, long cycle, boolean legacy, boolean supplement)
+      throws Exception {
     String processCode = legacy ? "landing-page-generation" : "pde-construction-approval";
     String activity = legacy ? "commercial" : "commercialIntegrityReview";
     Map<String, Object> task =
@@ -70,7 +77,7 @@ class CodexTransportIntegrationTest {
                         experiment,
                         "learningCycleId",
                         cycle))));
-    JsonNode expected = expected(task, legacy);
+    JsonNode expected = expected(task, legacy, supplement);
     Files.writeString(directory.resolve("expected.json"), expected.toString());
     var callback = new AtomicReference<JsonNode>();
     var failure = new AtomicReference<JsonNode>();
@@ -111,19 +118,23 @@ class CodexTransportIntegrationTest {
               "/absent",
               json)
           .processOne();
-      assertThat(failure.get()).isNull();
-      assertThat(callback.get()).isNotNull();
-      assertThat(json.readTree(callback.get().path("resultJson").asText()))
+      assertThat(supplement ? callback.get() : failure.get()).isNull();
+      JsonNode sent = supplement ? failure.get() : callback.get();
+      assertThat(sent).isNotNull();
+      if (supplement) {
+        assertThat(sent.path("blockerGuidance").path("category").asText())
+            .isEqualTo("MISSING_EVIDENCE");
+      }
+      assertThat(json.readTree(sent.path("resultJson").asText()))
           .isEqualTo(json.readTree(expected.toString()));
-      var evidence = json.readTree(callback.get().path("evidenceJson").asText());
+      var evidence = json.readTree(sent.path("evidenceJson").asText());
       assertThat(evidence.path("preferredServiceTier").asText()).isEqualTo("FLEX");
       assertThat(evidence.path("requestedServiceTier").asText()).isEqualTo("DEFAULT");
       assertThat(evidence.path("effectiveServiceTier").asText()).isEqualTo("STANDARD");
       assertThat(evidence.path("serviceTierException").asText()).contains("recusa Flex");
-      assertThat(callback.get().path("modelUsages").get(0).path("serviceTier").asText())
+      assertThat(sent.path("modelUsages").get(0).path("serviceTier").asText())
           .isEqualTo("STANDARD");
-      assertThat(callback.get().path("modelUsages").get(0).path("inputTokens").asInt())
-          .isEqualTo(100);
+      assertThat(sent.path("modelUsages").get(0).path("inputTokens").asInt()).isEqualTo(100);
       assertThat(audit.get().path("promptSent").asText()).contains("experiment:" + experiment);
       assertThat(Files.readAllLines(directory.resolve("attempts.txt"))).hasSize(1);
       assertThat(Files.readString(directory.resolve("arguments.json")))
@@ -135,7 +146,8 @@ class CodexTransportIntegrationTest {
   }
 
   /** Monta apenas uma fixture de parecer independente, sem representar evidência de mercado. */
-  private JsonNode expected(Map<String, Object> task, boolean legacy) throws Exception {
+  private JsonNode expected(Map<String, Object> task, boolean legacy, boolean supplement)
+      throws Exception {
     var result =
         json.createObjectNode()
             .put("decision", "APPROVED")
@@ -147,6 +159,7 @@ class CodexTransportIntegrationTest {
     result.putArray("requiredChanges");
     if (legacy) return result;
     result.put("remediationKind", "NONE");
+    result.putArray("evidenceGaps");
     result
         .withArray("evidence")
         .add("Fixture técnica")
@@ -186,6 +199,20 @@ class CodexTransportIntegrationTest {
         .path("agentValidationChecks")
         .path("required")
         .forEach(key -> checks.put(key.asText(), true));
+    if (supplement) {
+      checks.put("strategyFidelity", false);
+      result.put("decision", "BLOCKED").put("remediationKind", "EVIDENCE_SUPPLEMENT");
+      result
+          .withArray("evidenceGaps")
+          .addObject()
+          .put("check", "strategyFidelity")
+          .put("specialtyCode", "hair-v3")
+          .put("criterion", "Leitura móvel")
+          .put("reason", "A especialidade não aparece nas capturas aceitas.")
+          .put(
+              "acceptanceCriterion",
+              "Inspecionar o story original no dispositivo móvel e vincular seu hash.");
+    }
     return result;
   }
 

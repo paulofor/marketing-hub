@@ -277,7 +277,7 @@ public class CommercialBpmTaskConsumer {
           log.error(
               "Resposta reprovada pelo contrato do gate BPM de Têmis. taskId={}", taskId(task), ex);
           throw new BpmExecutionException(
-              "Resposta de Têmis reprovada pelo contrato funcional.",
+              "A integração de Têmis rejeitou o parecer: " + ex.getMessage(),
               usage,
               prompt.fullPrompt(),
               prompt.agentPromptPart(),
@@ -557,31 +557,18 @@ public class CommercialBpmTaskConsumer {
     };
   }
 
-  /** Seleciona o suplemento de controles quando presente, preservando a auditoria histórica. */
+  /** Seleciona a revisão que distingue critérios sem prova de falhas de integridade. */
   private String promptResourceFor(Map<String, Object> task) {
     return isAgentValidationTask(task)
-        ? (hasOperationalEvidence(task)
-            ? "prompts/bpm/pde-agent-validation-review-v5.md"
-            : "prompts/bpm/pde-agent-validation-review-v4.md")
+        ? "prompts/bpm/pde-agent-validation-review-v6.md"
         : promptResourceFor(processCode(task));
   }
 
-  /** Mantém o schema da revisão correspondente sem permitir alegações humanas ou comerciais. */
+  /** Seleciona o schema com vínculo entre a prova faltante e o critério bloqueado. */
   private String schemaResourceFor(Map<String, Object> task) {
     return isAgentValidationTask(task)
-        ? "prompts/bpm/pde-agent-validation-review-v4-schema.json"
+        ? "prompts/bpm/pde-agent-validation-review-v5-schema.json"
         : schemaResourceFor(processCode(task));
-  }
-
-  /**
-   * Identifica a prova já validada pelo backend sem consultar banco ou recomputar seu resultado.
-   */
-  private boolean hasOperationalEvidence(Map<String, Object> task) {
-    return json.valueToTree(task)
-        .path("taskTarget")
-        .path("pdeContext")
-        .path("operationalControlEvidence")
-        .isObject();
   }
 
   /** Lê o processo congelado no contrato da tarefa reservada. */
@@ -667,6 +654,9 @@ public class CommercialBpmTaskConsumer {
     }
   }
 
+  private static final List<String> EVIDENCE_CHECKS =
+      List.of("technicalHarnessPassed", "strategyFidelity");
+
   /** Exige revisão integral da técnica e dos três cenários, sem alegação de mercado. */
   static void validateAgentValidation(JsonNode result, Map<String, Object> task) {
     validateHumanSummary(result);
@@ -731,11 +721,43 @@ public class CommercialBpmTaskConsumer {
           || "APPROVED".equals(result.path("decision").asText()) != "NONE".equals(kind)
           || "EVIDENCE_SUPPLEMENT".equals(kind)
               && requiredChecks.stream()
-                  .filter(check -> !"technicalHarnessPassed".equals(check))
+                  .filter(check -> !EVIDENCE_CHECKS.contains(check))
                   .anyMatch(check -> !checks.path(check).asBoolean(false)))
         throw new IllegalArgumentException(
             "O destino de correção contradiz o parecer de integridade.");
     }
+    if (result.has("evidenceGaps")) validateEvidenceGaps(result, checks);
+  }
+
+  /** Exige uma prova verificável para cada critério sem cobertura em parecer novo. */
+  private static void validateEvidenceGaps(JsonNode result, JsonNode checks) {
+    JsonNode gaps = result.path("evidenceGaps");
+    boolean supplement = "EVIDENCE_SUPPLEMENT".equals(result.path("remediationKind").asText());
+    if (!gaps.isArray() || gaps.size() > 24 || supplement == gaps.isEmpty())
+      throw new IllegalArgumentException("O parecer deve detalhar os critérios sem prova.");
+    if (!supplement) return;
+
+    var missing = new java.util.HashSet<String>();
+    var identities = new java.util.HashSet<List<String>>();
+    for (JsonNode gap : gaps) {
+      String check = gap.path("check").asText();
+      String specialty = gap.path("specialtyCode").asText();
+      String criterion = gap.path("criterion").asText();
+      if (!EVIDENCE_CHECKS.contains(check)
+          || checks.path(check).asBoolean(true)
+          || specialty.isBlank()
+          || criterion.isBlank()
+          || gap.path("reason").asText().isBlank()
+          || gap.path("acceptanceCriterion").asText().isBlank()
+          || !identities.add(List.of(check, specialty, criterion)))
+        throw new IllegalArgumentException(
+            "Lacuna de prova sem critério, escopo ou condição de aceite.");
+      missing.add(check);
+    }
+    if (EVIDENCE_CHECKS.stream()
+        .anyMatch(check -> !checks.path(check).asBoolean(true) && !missing.contains(check)))
+      throw new IllegalArgumentException(
+          "Há critério reprovado sem lacuna de prova correspondente.");
   }
 
   /** Valida a síntese nova sem invalidar replay dos pareceres históricos sem esse campo. */
@@ -854,6 +876,17 @@ public class CommercialBpmTaskConsumer {
   private Map<String, Object> functionalGuidance(Map<String, Object> task, JsonNode result) {
     String action =
         "Corrija os itens obrigatórios descritos no parecer de Têmis e reinicie a tarefa.";
+    if (isAgentValidationTask(task)
+        && "EVIDENCE_SUPPLEMENT".equals(result.path("remediationKind").asText())) {
+      action = result.path("humanSummary").asText("Complemente as provas da versão revisada.");
+      return Map.of(
+          "category",
+          "MISSING_EVIDENCE",
+          "recommendedAction",
+          action,
+          "helpLinks",
+          helpLinks(task));
+    }
     if (result.path("requiredChanges").isArray()) {
       for (JsonNode change : result.path("requiredChanges")) {
         String requiredChange =
@@ -885,7 +918,7 @@ public class CommercialBpmTaskConsumer {
     return Map.of(
         "category", "TECHNICAL_FAILURE",
         "recommendedAction",
-            "Verifique a causa técnica registrada, corrija a integração e reinicie a tarefa de Têmis.",
+            "A integração de Têmis deve conferir a causa registrada e corrigir o contrato ou o transporte. Reaproveite o parecer armazenado quando ele for compatível.",
         "helpLinks", helpLinks(task));
   }
 

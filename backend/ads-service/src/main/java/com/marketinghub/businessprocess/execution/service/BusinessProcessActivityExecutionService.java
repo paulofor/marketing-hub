@@ -295,6 +295,12 @@ public class BusinessProcessActivityExecutionService {
         executions);
   }
 
+  /** Encaminha prova faltante da revisão preservada pelo comando de retomada do processo. */
+  public java.util.Optional<String> routePreservedPdeReviewEvidence(
+      Long processId, Long productId, String reference) {
+    return agentTaskService.routePreservedPdeReviewEvidence(processId, productId, reference);
+  }
+
   /**
    * Consolida a situação das atividades da versão selecionada e todas as tarefas do produto no
    * mesmo processo canônico, preservando atividades históricas e cobertura composta.

@@ -214,6 +214,10 @@ public class AgentTaskService {
   @Autowired(required = false)
   private com.marketinghub.agenttask.audioreview.v1.service.AgentAudioReviewService audioReviews;
 
+  @Autowired(required = false)
+  private com.marketinghub.product.service.agentvalidation.PdeOperationalControlEvidence
+      pdeOperationalControlEvidence;
+
   /** Configura persistência, catálogo e relógio operacional. */
   @Autowired
   public AgentTaskService(
@@ -3833,13 +3837,125 @@ public class AgentTaskService {
     applyExecutionAudit(task, request.executionAudit());
     applyModelUsage(task, request.modelUsages());
     ensurePreModelFailureAudit(task, request.resultJson(), request.modelUsages());
-    applyBlockerGuidance(task, request.blockerGuidance(), request.error(), request.resultJson());
+    var guidance = request.blockerGuidance();
+    if (guidance != null && "MISSING_EVIDENCE".equals(guidance.category())) {
+      guidance =
+          PdeReviewEvidenceDelegation.route(
+              task,
+              readOptionalJson(request.resultJson(), "resultado", task.getId()),
+              guidance,
+              this::createOperationalDelegationIfAbsent);
+    }
+    applyBlockerGuidance(task, guidance, request.error(), request.resultJson());
     requireTerminalExecutionAudit(task, false);
     task.setStatus("BLOCKED");
     Instant now = Instant.now(clock);
     task.setUpdatedAt(now);
     AgentTask saved = repository.save(task);
     synchronizeActivityInstance(saved, now);
+  }
+
+  /** Encaminha uma resposta histórica rejeitada pelo contrato sem reexecutar o modelo. */
+  @Transactional
+  public Optional<String> routePreservedPdeReviewEvidence(
+      Long processId, Long productId, String reference) {
+    var tasks =
+        repository.findByProcessDefinitionIdAndSourceReferenceOrderByCreatedAtAscIdAsc(
+            processId, reference);
+    var latest =
+        tasks.stream()
+            .filter(task -> "commercialIntegrityReview".equals(task.getProcessActivityId()))
+            .max(java.util.Comparator.comparing(AgentTask::getId))
+            .flatMap(task -> repository.findLockedById(task.getId()));
+    if (latest.isEmpty()) return Optional.empty();
+    AgentTask review = latest.orElseThrow();
+    if (!"BLOCKED".equals(review.getStatus())
+        || !"TECHNICAL_FAILURE".equals(review.getBlockerCategory())
+        || review.getExecutionError() == null
+        || !review
+            .getExecutionError()
+            .endsWith("Resposta de Têmis reprovada pelo contrato funcional."))
+      return Optional.empty();
+    JsonNode result =
+        readOptionalJson(review.getResultJson(), "parecer preservado", review.getId());
+    if (result.path("productId").asLong(-1) != productId) return Optional.empty();
+    String version = result.path("prototypeVersion").asText();
+    if (pdeOperationalControlEvidence != null
+        && pdeOperationalControlEvidence
+            .resolve(result.path("productSlug").asText(), version)
+            .filter(
+                report ->
+                    com.marketinghub.product.service.agentvalidation.PdeReviewEvidenceReevaluation
+                        .isNewerMatch(report, review, productId, reference))
+            .isPresent()) return Optional.empty();
+    var technical =
+        tasks.stream()
+            .filter(task -> "technicalHomologation".equals(task.getProcessActivityId()))
+            .filter(task -> "COMPLETED".equals(task.getStatus()))
+            .max(java.util.Comparator.comparing(AgentTask::getId));
+    if (technical.isEmpty()) return Optional.empty();
+    var technicalTask = technical.orElseThrow();
+    if (technicalTask.getId() >= review.getId()) return Optional.empty();
+    var technicalResult =
+        readOptionalJson(technicalTask.getResultJson(), "homologação", technicalTask.getId());
+    var specialties =
+        tasks.stream()
+            .filter(
+                task ->
+                    List.of("psiqueAdherent", "psiqueRecovery")
+                        .contains(task.getProcessActivityId()))
+            .filter(
+                task ->
+                    "COMPLETED".equals(task.getStatus())
+                        && task.getId() > technicalTask.getId()
+                        && task.getId() < review.getId())
+            .map(task -> reviewedKitSpecialty(task, version))
+            .flatMap(Optional::stream)
+            .collect(java.util.stream.Collectors.toSet());
+    var recovered =
+        PdeReviewEvidenceDelegation.recoverLegacyKitReport(result, technicalResult, specialties);
+    if (recovered == null) return Optional.empty();
+    var guidance =
+        new AgentTaskBlockerGuidanceRequest(
+            "MISSING_EVIDENCE",
+            "Têmis precisa das provas complementares da mesma candidata antes de revisar novamente.",
+            defaultHelpLinks(review));
+    var routed =
+        PdeReviewEvidenceDelegation.route(
+            review, recovered, guidance, this::createOperationalDelegationIfAbsent);
+    return routed == guidance ? Optional.empty() : Optional.of(routed.recommendedAction());
+  }
+
+  /** Lê o escopo executado no prompt congelado dos pareceres anteriores ao vínculo explícito. */
+  private Optional<String> reviewedKitSpecialty(AgentTask task, String version) {
+    var review = readOptionalJson(task.getResultJson(), "parecer de Psique", task.getId());
+    if (!"APPROVED".equals(review.path("decision").asText())
+        || !version.equals(review.path("prototypeVersion").asText())
+        || review.path("visualQuality").path("assessments").isEmpty()
+        || task.getExecutionPrompt() == null) return Optional.empty();
+    String marker = "\"agentScenarioExecution\":";
+    String prompt = task.getExecutionPrompt();
+    int index = prompt.indexOf(marker);
+    if (index < 0) return Optional.empty();
+    try {
+      var scope = objectMapper.readTree(prompt.substring(index + marker.length()));
+      if (!version.equals(scope.path("prototypeVersion").asText())
+          || !task.getSourceReference().equals(scope.path("sourceReference").asText())
+          || scope.path("scenarios").size() != 1) return Optional.empty();
+      var scenario = scope.path("scenarios").get(0);
+      if (!scenario.path("scenarioCode").equals(review.path("scenarioCode")))
+        return Optional.empty();
+      var ids = new java.util.HashSet<Long>();
+      scenario.path("screenshotEvidenceIds").forEach(id -> ids.add(id.asLong(-1)));
+      for (var assessment : review.path("visualQuality").path("assessments"))
+        if (!ids.contains(assessment.path("evidenceId").asLong(-2))) return Optional.empty();
+      return Optional.of(scenario.path("visualReferences").path("profileCode").asText())
+          .filter(code -> !code.isBlank());
+    } catch (java.io.IOException ex) {
+      log.warn(
+          "Não foi possível recuperar o escopo visual do parecer histórico #{}", task.getId(), ex);
+      return Optional.empty();
+    }
   }
 
   /** Confirma falha tardia auditada mantendo o cancelamento e sem executar efeitos do processo. */

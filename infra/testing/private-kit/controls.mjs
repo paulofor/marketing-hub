@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 const root='http://127.0.0.1:57282/api/pde/kit/private/v1';
 const admin=process.env.PDE_INTERNAL_API_TOKEN;if(admin!=='kit-local-internal-only')throw new Error('Este teste admite somente o backend local.');
 const compositor='kit-local-payments-only';
-async function request(path,{method='GET',body,session,payments=false,authenticated=true}={}){
-  const response=await fetch(root+path,{method,headers:{'Content-Type':'application/json',...(authenticated?(session?{'X-Kit-Session':session}:payments?{'X-Payments-Auth':compositor}:{'X-PDE-Internal-Token':admin}):{})},body:body?JSON.stringify(body):undefined});
+async function request(path,{method='GET',body,session,payments=false,authenticated=true,supportedProfiles="nails-v1,barber-v1"}={}){
+  const response=await fetch(root+path,{method,headers:{'Content-Type':'application/json',...(authenticated?(session?{'X-Kit-Session':session}:payments?{'X-Payments-Auth':compositor,...(supportedProfiles?{'X-Kit-Supported-Profiles':supportedProfiles}:{})}:{'X-PDE-Internal-Token':admin}):{})},body:body?JSON.stringify(body):undefined});
   if(path==='/download'||path.startsWith('/assets/'))return {status:response.status,bytes:(await response.arrayBuffer()).byteLength};
   const text=await response.text();return {status:response.status,data:text?JSON.parse(text):null};
 }
@@ -26,13 +26,13 @@ for(const safetyCase of ['UNVERIFIED_VISUAL_ORIGIN','EXTERNAL_ACTION',null]){
   assert.equal(blocked.status,200);assert.equal(blocked.data.status,'BLOCKED_SAFE');assert.equal(blocked.data.manifest,null);
   assert.equal(blocked.data.presentation.reasonCode,safetyCase||'REVIEW_REQUIRED');
   assert.ok(blocked.data.presentation.title.includes('bloqueada'));assert.ok(blocked.data.presentation.introduction.includes('Nenhum pacote foi gerado'));
-  assert.equal(blocked.data.presentation.nextActionPath,'/business-process-chains/learning-cycles?productId=8029&cycleId=7029');
+  assert.equal(blocked.data.presentation.nextActionPath,'#kit-continuation');
   assert.deepEqual((await request('/session',{session:access.data.sessionToken})).data,blocked.data);
   assert.equal((await request('/download',{session:access.data.sessionToken})).status,409);
   assert.equal((await request('/events',{method:'POST',session:access.data.sessionToken,body:{eventId:crypto.randomUUID(),code:'VALUE_MOMENT'}})).status,409);
   assert.equal((await request('/internal/sessions',{method:'POST',body:{...access.body,safetyCase:safetyCase==='EXTERNAL_ACTION'?'UNVERIFIED_VISUAL_ORIGIN':'EXTERNAL_ACTION'}})).status,409);
 }
-proof.push('Bloqueio tem causa explícita ou desconhecida, orientação do mesmo ciclo e reabertura sem pacote, evento de valor ou troca silenciosa da fixture.');
+proof.push('Bloqueio tem causa explícita ou desconhecida, orientação na própria experiência e reabertura sem pacote, evento de valor ou troca silenciosa da fixture.');
 assert.equal((await request('/input',{method:'PUT',session:token,body:{...baseline,professionalName:''}})).status,400);
 assert.equal((await request('/input',{method:'PUT',session:token,body:{...baseline,consentAccepted:false}})).status,409);
 assert.equal((await request('/input',{method:'PUT',session:token,body:{...baseline,email:'real@example.com'}})).status,409);
@@ -41,6 +41,7 @@ assert.equal((await request('/download',{session:token})).status,409);proof.push
 const creates=await Promise.all(Array.from({length:4},()=>create(8029,7029)));
 const entries=await Promise.all(creates.map((c,i)=>request('/input',{method:'PUT',session:c.data.sessionToken,body:{...baseline,notes:'variante-'+i}})));
 assert.equal(entries.filter(r=>r.status===200).length,2);assert.equal(entries.filter(r=>r.status===409).length,2);proof.push('Concorrência mantém no máximo duas composições por fixture.');
+assert.deepEqual((await request('/stage-executions/pending',{payments:true,supportedProfiles:''})).data,[]);
 const queue=(await request('/stage-executions/pending',{payments:true})).data.filter(a=>a.cycleId===7029);assert.equal(queue.length,2);
 const claimKey=crypto.randomUUID(),id=queue[0].id;
 assert.equal((await request('/stage-executions/'+id+'/claim',{method:'POST',payments:true,body:{claimKey}})).status,200);

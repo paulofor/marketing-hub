@@ -277,6 +277,16 @@ public class ProcessRunService {
             requirePlay(productId);
             String blocker = dispatchBlockReason(run);
             if (blocker != null) throw new ResponseStatusException(HttpStatus.CONFLICT, blocker);
+            if (("BLOCKED".equals(run.getStatus()) || "WAITING_INPUT".equals(run.getStatus()))
+                && "commercialIntegrityReview".equals(run.getCurrentActivityId())) {
+              var evidence =
+                  activities.routePreservedPdeReviewEvidence(
+                      processId, productId, run.getSourceReference());
+              if (evidence.isPresent()) {
+                transition(run, "BLOCKED", evidence.orElseThrow(), "REVIEW_EVIDENCE_REQUESTED");
+                return response(run);
+              }
+            }
             var predecessor =
                 firstExecution == null
                     ? Optional.<ProcessRun>empty()
@@ -861,6 +871,10 @@ public class ProcessRunService {
             .filter(t -> t.taskId() != null)
             .max(Comparator.comparing(t -> t.taskId()));
     if (task.isEmpty()) return activity.stateReason();
+    var blocker = task.get().blockerGuidance();
+    if (blocker != null && "MISSING_EVIDENCE".equals(blocker.category())) {
+      return "Tarefa #" + task.get().taskId() + ": " + blocker.recommendedAction();
+    }
     String reason = task.get().executionError();
     String result =
         context.functionalTasks(run).stream()

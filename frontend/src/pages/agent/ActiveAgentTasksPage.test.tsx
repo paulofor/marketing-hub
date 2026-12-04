@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ActiveAgentTasksPage from "./ActiveAgentTasksPage";
 
+const activeReference = vi.hoisted(() => vi.fn());
 const recovery = vi.hoisted(() => ({
   mutate: vi.fn(),
   isPending: false,
@@ -10,39 +11,53 @@ const recovery = vi.hoisted(() => ({
 }));
 vi.mock("../../api/agentTask/useAgentTasks", () => ({
   useReplayAgentTaskResult: () => recovery,
-  useActiveAgentTasks: () => ({
-    isLoading: false,
-    isError: false,
-    data: [
-      {
-        id: 18,
-        assignedAgentId: 7,
-        assignedAgentKey: "landing-generator",
-        assignedAgentNickname: "Dédalo",
-        requestedByType: "AGENT",
-        requestedByName: "Têmis",
-        title: "Corrigir landing do experimento 88",
-        description: "Demonstrar o produto digital na página.",
-        priority: "URGENT",
-        status: "BLOCKED",
-        preservedResultRecoveryAvailable: true,
-        sourceReference: "experiment:88",
-        taskKind: "WORK",
-        inputTokens: 1234,
-        cachedInputTokens: 900,
-        outputTokens: 321,
-        estimatedCostUsd: 0.01234567,
-        costEstimationStatus: "ESTIMATED",
-        receivedAt: "2026-08-12T10:00:00Z",
-        createdAt: "2026-08-12T10:00:00Z",
-        updatedAt: "2026-08-12T10:05:00Z",
-      },
-    ],
-  }),
+  useActiveAgentTasks: (reference?: string) => {
+    activeReference(reference);
+    return {
+      isLoading: false,
+      isError: false,
+      data: [
+        {
+          id: 18,
+          assignedAgentId: 7,
+          assignedAgentKey: "landing-generator",
+          assignedAgentNickname: "Dédalo",
+          requestedByType: "AGENT",
+          requestedByName: "Têmis",
+          title: "Corrigir landing do experimento 88",
+          description: "Demonstrar o produto digital na página.",
+          priority: "URGENT",
+          status: "BLOCKED",
+          preservedResultRecoveryAvailable: true,
+          sourceReference: "experiment:88",
+          taskKind: "WORK",
+          inputTokens: 1234,
+          cachedInputTokens: 900,
+          outputTokens: 321,
+          estimatedCostUsd: 0.01234567,
+          costEstimationStatus: "ESTIMATED",
+          receivedAt: "2026-08-12T10:00:00Z",
+          createdAt: "2026-08-12T10:00:00Z",
+          updatedAt: "2026-08-12T10:05:00Z",
+        },
+      ],
+    };
+  },
 }));
 
 describe("ActiveAgentTasksPage", () => {
   afterEach(cleanup);
+  it("consulta apenas a origem indicada pelo link do parecer", () => {
+    render(
+      <MemoryRouter
+        initialEntries={["/agent-tasks?sourceReference=pde-review-evidence%3A940"]}
+      >
+        <ActiveAgentTasksPage />
+      </MemoryRouter>,
+    );
+    expect(activeReference).toHaveBeenLastCalledWith("pde-review-evidence:940");
+  });
+
   it("mostra a tarefa ativa, o executor e o motivo operacional", () => {
     render(
       <MemoryRouter>

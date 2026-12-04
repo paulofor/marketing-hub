@@ -115,7 +115,13 @@ paths:
                 items: { $ref: "#/components/schemas/ProcessInstance" }
   /api/agent-tasks/active:
     get:
-      summary: Lista todas as tarefas que ainda exigem atuação dos agentes
+      summary: Lista tarefas que ainda exigem atuação dos agentes
+      parameters:
+        - name: sourceReference
+          in: query
+          required: false
+          description: Filtra pela referência exata da origem da tarefa.
+          schema: { type: string }
       responses:
         "200":
           description: Tarefas pendentes, em andamento ou bloqueadas, ordenadas pela atividade mais recente

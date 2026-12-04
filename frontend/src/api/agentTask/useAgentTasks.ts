@@ -21,12 +21,14 @@ export function useAgentTasks(agentKey?: string, enabled = true) {
   });
 }
 
-/** Consulta a fila central de trabalho que ainda exige atuação dos agentes. */
-export function useActiveAgentTasks() {
+/** Consulta a fila central com a origem exata quando a navegação fornece uma referência. */
+export function useActiveAgentTasks(sourceReference?: string) {
   return useQuery({
-    queryKey: ["agent-tasks", "active"],
+    queryKey: ["agent-tasks", "active", sourceReference],
     queryFn: async () =>
-      (await axios.get<AgentTask[]>("/api/agent-tasks/active")).data,
+      (await axios.get<AgentTask[]>("/api/agent-tasks/active", {
+        params: { sourceReference },
+      })).data,
     refetchInterval: 15_000,
   });
 }

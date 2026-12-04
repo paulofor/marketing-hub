@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   useActiveAgentTasks,
   useReplayAgentTaskResult,
@@ -26,7 +26,9 @@ const statusClass: Record<AgentTaskStatus, string> = {
 
 /** Exibe a fila operacional central com a responsabilidade explícita por tarefa. */
 export default function ActiveAgentTasksPage() {
-  const tasks = useActiveAgentTasks();
+  const [searchParams] = useSearchParams();
+  const sourceReference = searchParams.get("sourceReference")?.trim() || undefined;
+  const tasks = useActiveAgentTasks(sourceReference);
   const items = tasks.data ?? [];
   const replay = useReplayAgentTaskResult();
 

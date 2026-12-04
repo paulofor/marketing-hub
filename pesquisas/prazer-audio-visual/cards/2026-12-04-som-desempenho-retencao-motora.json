@@ -1,0 +1,18 @@
+{
+  "cardKey": "som-desempenho-retencao-motora",
+  "collection": "prazer-audio-visual",
+  "title": "Som, desempenho imediato e retenção motora",
+  "finding": "Em 71 adultos, música preferida durante adaptação visuomotora não mostrou vantagem significativa na aprendizagem; apresentou menor variabilidade motora que música antes da tarefa e menor retenção operacional que audiolivro.",
+  "mechanism": "Estímulos sonoros podem alterar a consistência motora sem melhorar aprendizagem. A hipótese de mediação por ativação e humor não foi confirmada.",
+  "commercialApplication": "Em treino digital opcional, comparar silêncio, música preferida antes e durante a tarefa e áudio falado; separar desempenho imediato de retenção posterior.",
+  "evidenceStrength": "Moderada-baixa para as comparações laboratoriais; baixa para mecanismos e generalização comercial.",
+  "publishedOn": "2026-12-04",
+  "validUntil": "2027-01-18",
+  "experimentHypothesis": "Em teste randomizado com adultos, áudio simultâneo poderá reduzir variabilidade dos movimentos sem melhorar a retenção. Medir erros, variabilidade, retenção sem áudio após 24 horas, agrado e esforço separadamente.",
+  "risks": "Evitar áudio obrigatório, desconforto, volumes excessivos e promessas de aprendizagem. Permitir silenciar e respeitar licenças.",
+  "limits": "Grupos pequenos; locais e fases de coleta diferentes; medidas afetivas tardias; retenção inferida na mesma sessão. Comparação agregada exploratória. Não demonstra prazer, dopamina ou vendas.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/prazer-audio-visual/cards/fontes/2026-12-04-som-desempenho-retencao-motora-v1.md",
+  "sourceTitle": "Som, desempenho imediato e retenção motora — v1",
+  "sourceSha256": "accde7fb76ad77fb20dd24dff978319f5c50a63c607728cd601c80ceda8e87c7"
+}

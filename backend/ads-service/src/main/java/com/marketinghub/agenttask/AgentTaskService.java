@@ -893,11 +893,22 @@ public class AgentTaskService {
   /** Lista a fila operacional central com todo trabalho pendente, ativo ou bloqueado. */
   @Transactional(readOnly = true)
   public List<AgentTaskResponse> activeTasks() {
-    return repository
-        .findByStatusInOrderByUpdatedAtDescIdDesc(List.of("IN_PROGRESS", "BLOCKED", "PENDING"))
-        .stream()
-        .map(this::response)
-        .toList();
+    return activeTasks(null);
+  }
+
+  /**
+   * Isola a fila de uma origem sem transferir tarefas, custos ou auditorias de outros contextos.
+   */
+  @Transactional(readOnly = true)
+  public List<AgentTaskResponse> activeTasks(String sourceReference) {
+    var statuses = List.of("IN_PROGRESS", "BLOCKED", "PENDING");
+    String reference = trimToNull(sourceReference);
+    var tasks =
+        reference == null
+            ? repository.findByStatusInOrderByUpdatedAtDescIdDesc(statuses)
+            : repository.findBySourceReferenceAndStatusInOrderByUpdatedAtDescIdDesc(
+                reference, statuses);
+    return tasks.stream().map(this::response).toList();
   }
 
   /** Monta as instâncias BPM de uma entidade com liberação, bloqueios e legado substituído. */

@@ -102,3 +102,8 @@ além do parecer visual sobre cinco especialidades. A homologação e os parecer
 continuam no ciclo 20. O fluxo de complemento identifica Dédalo e Psique, preserva o parecer
 original e mantém a decisão de passagem com a revisão independente de Têmis e o backend.
 [Diagnóstico, aceite e regressão](../homologacao/capella-review-evidence-4109.md).
+
+A retomada abriu #941 para Dédalo e #942 para Psique, sem repetir a revisão ou
+alterar a candidata. O complemento da tela mantém o acompanhamento da origem
+depois da reconciliação e dá acesso à fila dessas tarefas. O gate segue à espera
+das provas, sem autorização comercial.

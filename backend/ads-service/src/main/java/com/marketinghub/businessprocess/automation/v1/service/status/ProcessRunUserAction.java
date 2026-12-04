@@ -10,8 +10,12 @@ public record ProcessRunUserAction(
     String actionUrl,
     String afterAction,
     String evidenceReference) {
-  /** Distingue insumos operacionais de uma decisão humana, preservando os demais contratos. */
+  /** Preserva o bloqueio por prova e distingue insumos operacionais de uma decisão humana. */
   public String waitingStatus() {
-    return "PREPARE_CYCLE_COMMERCIAL".equals(code) ? "WAITING_INPUT" : "WAITING_HUMAN";
+    return switch (code) {
+      case "PDE_REVIEW_EVIDENCE" -> "BLOCKED";
+      case "PREPARE_CYCLE_COMMERCIAL" -> "WAITING_INPUT";
+      case null, default -> "WAITING_HUMAN";
+    };
   }
 }

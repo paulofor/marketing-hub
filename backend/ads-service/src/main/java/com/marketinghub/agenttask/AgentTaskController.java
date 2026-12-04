@@ -28,10 +28,13 @@ public class AgentTaskController {
     return service.inbox(agentKey);
   }
 
-  /** Lista todo trabalho que ainda exige atuação de algum agente. */
+  /** Lista trabalho aberto, com filtro exato quando a origem foi informada. */
   @GetMapping("/active")
-  public List<AgentTaskResponse> activeTasks() {
-    return service.activeTasks();
+  @io.swagger.v3.oas.annotations.Operation(
+      summary = "Consulta tarefas ativas pela referência opcional")
+  public List<AgentTaskResponse> activeTasks(
+      @RequestParam(required = false) String sourceReference) {
+    return service.activeTasks(sourceReference);
   }
 
   /** Exibe as instâncias BPM vinculadas a uma entidade operacional. */

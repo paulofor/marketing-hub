@@ -247,6 +247,10 @@ public interface AgentTaskRepository extends JpaRepository<AgentTask, Long> {
   /** Lista todas as tarefas que ainda exigem atuação, priorizando a atividade mais recente. */
   List<AgentTask> findByStatusInOrderByUpdatedAtDescIdDesc(List<String> statuses);
 
+  /** Filtra a fila de uma origem exata com os mesmos estados da visão geral. */
+  List<AgentTask> findBySourceReferenceAndStatusInOrderByUpdatedAtDescIdDesc(
+      String sourceReference, List<String> statuses);
+
   /** Lista os registros vinculados a qualquer versão de um plano comercial. */
   List<AgentTask> findBySourceReferenceStartingWithOrderByUpdatedAtDescIdDesc(
       String sourceReferencePrefix);

@@ -77,3 +77,19 @@ O CI apontou duas fontes comportamentais ainda ausentes do catálogo de agentes.
 O catálogo operacional de Têmis passou a listar o novo prompt e o schema, e o
 teste de cobertura do catálogo passou a integrar o aceite TAP. Isso preserva a
 inspeção das versões e evita repetir a omissão em mudanças do contrato.
+
+## Retomada verificada e acompanhamento
+
+No SHA `9fed1e8d6727784f8e6881ac24543fcb75affaa3`, a retomada da execução
+104 às 06:14:50 UTC criou #941 para Dédalo e #942 para Psique. O evento 9287
+registra a passagem. As tarefas 936–939 continuaram concluídas. O parecer 940
+continuou bloqueado, com o mesmo resultado e custo histórico. A atividade 3.10
+continua aguardando o complemento. O cálculo final do gate ainda não começou.
+
+A reconciliação seguinte registrou 9288 e voltou a usar a mensagem técnica
+no resumo, apesar das delegações persistidas. O complemento projeta a orientação
+a partir das tarefas da revisão vigente, mantém o estado bloqueado e vincula o
+atalho à fila daquela origem. O filtro no backend evita carregar a fila global
+para verificar duas tarefas e preserva seu comportamento quando aberto pelo menu.
+A regressão cobre a reconciliação, uma segunda identidade, uma revisão mais
+recente e o filtro exato da interface.

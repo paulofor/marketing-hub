@@ -33,10 +33,15 @@ public class ProcessRunGuidance {
   @org.springframework.beans.factory.annotation.Autowired(required = false)
   private ProcessRunCommunicationGuidance communicationGuidance;
 
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private ProcessRunReviewEvidenceGuidance reviewEvidence;
+
   /**
    * Resolve ação e acesso às peças da ocorrência exata, sem autorizar consumo ou alterar estado.
    */
   public ProcessRunUserAction resolve(ProcessRun run) {
+    var evidenceAction = reviewEvidence == null ? null : reviewEvidence.resolve(run);
+    if (evidenceAction != null) return evidenceAction;
     if (!Set.of("QUEUED", "WAITING_ACTIVITY", "WAITING_HUMAN", "WAITING_INPUT")
             .contains(run.getStatus())
         || run.getFailureCount() > 0) return null;

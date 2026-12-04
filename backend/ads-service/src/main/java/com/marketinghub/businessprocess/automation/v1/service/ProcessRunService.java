@@ -56,6 +56,10 @@ public class ProcessRunService {
   private ProcessRunAssumptionRecovery assumptionRecovery;
 
   @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private com.marketinghub.turmalina.development.v1.service.SoftwareDevelopmentService
+      softwareDevelopment;
+
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
   private com.marketinghub.businessprocesschain.learningcycle.v1.service
           .LearningCycleProcessContinuation
       cycleContinuation;
@@ -164,6 +168,13 @@ public class ProcessRunService {
           lockProduct(productId);
           var existing = runs.findByScopeKey(scope(productId, processId, command));
           if (existing.isPresent()) return response(existing.get());
+          if (softwareDevelopment != null
+              && com.marketinghub.turmalina.development.v1.service.SoftwareDevelopmentService
+                  .PROCESS
+                  .equals(context.process(processId).getProcessCode()))
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "O desenvolvimento começa pela especificação aceita ou pelo protótipo aprovado no Processo 3.");
           var history = context.read(productId, processId, command, true);
           requirePlay(productId);
           if (!"PUBLISHED".equals(history.selectedProcessStatus())
@@ -415,6 +426,11 @@ public class ProcessRunService {
     if (Set.of("PAUSED", "COMPLETED", "ERROR", "CLOSED").contains(run.getStatus()))
       return response(run);
     run.setLastReconciledAt(Instant.now());
+    if (softwareDevelopment != null
+        && run.getParentRunId() != null
+        && com.marketinghub.turmalina.development.v1.service.SoftwareDevelopmentService.PROCESS
+            .equals(context.process(run.getProcessDefinitionId()).getProcessCode()))
+      return advanceSoftwareChild(run);
     var snapshot = context.read(run, false);
     updateCounts(run, snapshot);
     run.setFailureCount(0);
@@ -526,6 +542,7 @@ public class ProcessRunService {
           "QUEUED");
       return response(run);
     }
+    String developmentWait = softwareDevelopment == null ? null : softwareDevelopment.pending(run);
     var candidates =
         ordered.stream()
             .filter(
@@ -552,6 +569,15 @@ public class ProcessRunService {
     }
     var activity = selected.get();
     current(run, activity);
+    if (developmentWait != null
+        && (activity.activityId().equals("technicalHomologation")
+            || com.marketinghub.product.valuedelivery.v1.service.ProductValueDeliveryService.REVIEWS
+                .contains(activity.activityId())
+            || activity.activityId().equals("agentValidationGate"))) {
+      run.setCurrentOwnerName("Dédalo");
+      transition(run, "WAITING_INPUT", developmentWait, "SOFTWARE_DEVELOPMENT");
+      return response(run);
+    }
     var control = activity.executionControl();
     if (control == null) {
       transition(
@@ -1093,6 +1119,103 @@ public class ProcessRunService {
             + "|"
             + proofs
             + (correctionInputs.isEmpty() ? "" : "|correction:" + correctionInputs));
+  }
+
+  /**
+   * Vincula o subprocesso à execução e reutiliza sua identidade ao iniciar a próxima versão do
+   * software.
+   */
+  public Long attachSoftwareChild(ProcessRun parent, Long processId, String mode) {
+    var command = context.command(parent);
+    var existing = runs.findByScopeKey(scope(parent.getProductId(), processId, command));
+    var child =
+        existing.orElseGet(
+            () ->
+                runs.saveAndFlush(
+                    newRun(parent.getProductId(), processId, command, parent.getId())));
+    if (!parent.getId().equals(child.getParentRunId()))
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT, "A chamada de desenvolvimento pertence a outra execução.");
+    if (existing.isPresent() && !"COMPLETED".equals(child.getStatus()))
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT, "Há uma construção anterior em andamento nesta execução.");
+    child.setFinishedAt(null);
+    child.setTotalActivities(2);
+    child.setCompletedActivities(0);
+    child.setRemainingActivities(2);
+    child.setCurrentOwnerName("Dédalo");
+    child.setCurrentActivityId("implementSoftware");
+    child.setCurrentActivityName("Desenvolver a candidata privada");
+    child.setStatus("QUEUED");
+    child.setReason("Construção de software aguardando Dédalo.");
+    if (!"COMPLETED".equals(parent.getStatus()) && parent.getChildRunId() == null)
+      parent.setChildRunId(child.getId());
+    event(
+        child,
+        "SOFTWARE_BUILD_REQUESTED",
+        child.getReason(),
+        null,
+        Map.of("parentRunId", parent.getId(), "mode", mode));
+    return child.getId();
+  }
+
+  /**
+   * Avança as duas atividades da construção e devolve a entrega ao pai sem alterar seus aceites
+   * anteriores.
+   */
+  private ProcessRunResponse advanceSoftwareChild(ProcessRun child) {
+    var parent = runs.findById(child.getParentRunId()).orElseThrow();
+    String blocker = dispatchBlockReason(child);
+    if (blocker != null) {
+      transition(child, "CLOSED", blocker, "CONTEXT_CLOSED");
+      return response(child);
+    }
+    if ("PAUSING".equals(child.getStatus())) {
+      transition(child, "PAUSED", "Desenvolvimento pausado.", "PAUSED");
+      return response(child);
+    }
+    if (ancestorPaused(parent)
+        || Set.of("PAUSED", "PAUSING", "ERROR", "CLOSED").contains(parent.getStatus())
+        || Boolean.FALSE.equals(
+            products.findById(child.getProductId()).orElseThrow().getAutomaticExecutionEnabled())) {
+      transition(
+          child,
+          "WAITING_PARENT",
+          "Aguardando a retomada do produto e do processo de origem.",
+          "WAITING");
+      return response(child);
+    }
+    if (!hasTurn(child)) {
+      transition(child, "QUEUED", "Aguardando a vez deste produto.", "QUEUED");
+      return response(child);
+    }
+    var result = softwareDevelopment.advanceChild(parent, child);
+    boolean delivered = "DELIVERED".equals(result.getStage());
+    int completed = delivered ? 2 : "AWAITING_RELEASE".equals(result.getStage()) ? 1 : 0;
+    child.setCompletedActivities(completed);
+    child.setRemainingActivities(2 - completed);
+    child.setCurrentSequence(delivered ? null : completed + 1);
+    child.setCurrentActivityId(
+        delivered ? null : completed == 0 ? "implementSoftware" : "privateDelivery");
+    child.setCurrentActivityName(
+        delivered
+            ? null
+            : completed == 0
+                ? "Desenvolver a candidata privada"
+                : "Entregar o software privado a Psique");
+    child.setCurrentOwnerName(delivered ? null : "Dédalo");
+    if (delivered) {
+      child.setFinishedAt(Instant.now());
+      if (Objects.equals(parent.getChildRunId(), child.getId())) parent.setChildRunId(null);
+    }
+    transition(
+        child,
+        delivered
+            ? "COMPLETED"
+            : "DEVELOPING".equals(result.getStage()) ? "WAITING_ACTIVITY" : "WAITING_INPUT",
+        result.getReason(),
+        delivered ? "SOFTWARE_DELIVERED" : "SOFTWARE_PROGRESS");
+    return response(child);
   }
 
   /** Cria o controle com referência explícita, sem executar trabalho durante sua construção. */

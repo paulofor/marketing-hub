@@ -14,9 +14,11 @@ for command in (["docker", "version"], ["docker", "buildx", "version"], ["docker
 try:
     subprocess.run(compose + ["up", "-d", "--wait"], check=True)
     subprocess.run(
-        ["mvn", "-B", "-Dtest=PdeCommercialPrinciplesMysql57Test,ProductValueDeliveryMysql57Test", "test"],
+        ["mvn", "-B", "-Dtest=PdeCommercialPrinciplesMysql57Test,ProductValueDeliveryMysql57Test,SoftwareDevelopmentMysql57Test", "test"],
         cwd=root / "backend/ads-service",
-        env={**os.environ, "PDE_PRINCIPLES_MYSQL": "true", "TURMALINA_MYSQL": "true"},
+        env={**os.environ, "PDE_PRINCIPLES_MYSQL": "true", "TURMALINA_MYSQL": "true",
+             "TURMALINA_MYSQL_TEST": "1", "TURMALINA_MYSQL_FIXTURE": "principles",
+             "TURMALINA_TEST_DB_HOST": os.environ.get("PDE_PRINCIPLES_DB_HOST", "127.0.0.1")},
         check=True,
     )
 finally:

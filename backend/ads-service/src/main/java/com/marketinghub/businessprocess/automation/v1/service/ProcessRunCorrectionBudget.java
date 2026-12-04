@@ -20,6 +20,23 @@ public class ProcessRunCorrectionBudget {
 
   /** Reutiliza recibos e custos do produto; nunca interpreta notas como autorização financeira. */
   public String blockReason(ProcessRun run, ProductProcessActivityExecutionGroupResponse activity) {
+    return forEstimate(
+        run,
+        () ->
+            activity.tasks().stream()
+                .filter(
+                    task ->
+                        Objects.equals(run.getSourceReference(), task.sourceReference())
+                            && Objects.equals(
+                                run.getProcessDefinitionId(), task.processDefinitionId()))
+                .map(task -> task.estimatedCostUsd())
+                .filter(Objects::nonNull)
+                .max(BigDecimal::compareTo)
+                .orElse(BigDecimal.ZERO));
+  }
+
+  /** Confere o teto e considera o custo observado na mesma atividade de desenvolvimento. */
+  public String forEstimate(ProcessRun run, java.util.function.Supplier<BigDecimal> lastCost) {
     if (run.getLearningCycleId() == null
         && (run.getSourceReference() == null
             || !run.getSourceReference().matches("experiment:[1-9][0-9]{0,17}"))) return null;
@@ -55,16 +72,7 @@ public class ProcessRunCorrectionBudget {
       return "Preparação pausada: o custo acumulado ainda não foi informado. Confira as lacunas na demonstração financeira antes de iniciar outra tarefa.";
     BigDecimal available =
         authorization.totalLimitUsd().subtract(known).subtract(authorization.reserveUsd());
-    BigDecimal previous =
-        activity.tasks().stream()
-            .filter(
-                task ->
-                    Objects.equals(run.getSourceReference(), task.sourceReference())
-                        && Objects.equals(run.getProcessDefinitionId(), task.processDefinitionId()))
-            .map(task -> task.estimatedCostUsd())
-            .filter(Objects::nonNull)
-            .max(BigDecimal::compareTo)
-            .orElse(BigDecimal.ZERO);
+    BigDecimal previous = lastCost.get();
     if (available.signum() <= 0 || available.compareTo(previous) < 0)
       return "Atenção: o saldo estimado do teto acumulado, após custos anteriores e reserva, não cobre outra tarefa desta atividade. "
           + "Confira e ajuste o teto em Ver demonstração financeira. A estimativa histórica não é garantia do custo futuro.";

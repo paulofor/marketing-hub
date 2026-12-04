@@ -7,6 +7,8 @@ import com.marketinghub.businessprocesschain.learningcycle.v1.decision.service.L
 import com.marketinghub.businessprocesschain.learningcycle.v1.service.getCycles.*;
 import com.marketinghub.businessprocesschain.learningcycle.v1.service.getCycles.LearningCycleValueFlow.*;
 import com.marketinghub.pde.kit.privateprototype.v1.service.KitPrototypeCapabilities;
+import com.marketinghub.product.valuedelivery.v1.service.ProductValueContract;
+import com.marketinghub.product.valuedelivery.v1.service.ProductValueDeliveryService;
 import com.marketinghub.repository.jpa.agenttask.AgentTaskRepository;
 import com.marketinghub.repository.jpa.kit.KitPrivateArtifactRepository;
 import com.marketinghub.repository.jpa.learningcycle.LearningCycleDecisionProposalRepository;
@@ -106,10 +108,18 @@ public class LearningCycleValueFlowProjection {
         work != null
             && "technicalHomologation".equals(work.activityId())
             && Set.of("NOT_STARTED", "WAITING_INPUT", "BLOCKED").contains(work.state());
+    boolean waitingForProduct =
+        work != null
+            && ProductValueDeliveryService.REVIEWS.contains(work.activityId())
+            && currentRun
+                .filter(run -> "WAITING_INPUT".equals(run.getStatus()))
+                .filter(run -> work.activityId().equals(run.getCurrentActivityId()))
+                .filter(run -> ProductValueContract.INCOMPLETE_PRODUCT.equals(run.getReason()))
+                .isPresent();
     boolean implementationPending =
         "OPEN".equals(cycle.getStatus())
-            && !registered
-            && (capability.available() || waitingForImplementation);
+            && (waitingForProduct
+                || !registered && (capability.available() || waitingForImplementation));
     boolean videoBrief =
         !paused
             && work == null
@@ -134,11 +144,13 @@ public class LearningCycleValueFlowProjection {
                 : review != null
                     ? review.situation()
                     : implementationPending
-                        ? (active
-                            ? "A implementação privada está em composição."
-                            : ready > 0
-                                ? "O pacote está utilizável; a prova da versão aguarda registro para homologação."
-                                : "Para iniciar a homologação, falta comprovar a implementação privada.")
+                        ? (waitingForProduct
+                            ? "A homologação do recorte está preservada. A revisão aguarda a proposta completa."
+                            : active
+                                ? "A implementação privada está em composição."
+                                : ready > 0
+                                    ? "O pacote está utilizável; a prova da versão aguarda registro para homologação."
+                                    : "Para iniciar a homologação, falta comprovar a implementação privada.")
                         : registered && work != null
                             ? "A versão privada está registrada e aguarda a entrega de "
                                 + work.responsible()
@@ -161,7 +173,7 @@ public class LearningCycleValueFlowProjection {
                 : review != null
                     ? review.blocker()
                     : implementationPending
-                        ? capability.available()
+                        ? !waitingForProduct && capability.available()
                             ? "A versão precisa comprovar uso, arquivos íntegros, recuperação e isolamento antes da revisão independente."
                             : work.reason()
                         : work != null
@@ -298,7 +310,7 @@ public class LearningCycleValueFlowProjection {
                 : review != null
                     ? review.responsible()
                     : implementationPending
-                        ? capability.available()
+                        ? !waitingForProduct && capability.available()
                             ? "Dédalo · compositor de kits"
                             : "Dédalo · implementação privada"
                         : work == null ? "Marketing Hub" : work.responsible(),
@@ -322,7 +334,9 @@ public class LearningCycleValueFlowProjection {
                 : review != null
                     ? review.decisionReason()
                     : implementationPending
-                        ? "Nenhuma nova data ou meta de margem é necessária para esta implementação privada."
+                        ? waitingForProduct
+                            ? "A próxima entrega é a implementação com prova das histórias da proposta."
+                            : "Nenhuma nova data ou meta de margem é necessária para esta implementação privada."
                         : Boolean.TRUE.equals(decision)
                             ? "Confira as opções e os limites no formulário de autorização deste ciclo."
                             : decision == null
@@ -341,7 +355,9 @@ public class LearningCycleValueFlowProjection {
                 : review != null
                     ? review.acceptance()
                     : implementationPending
-                        ? "Pacote íntegro, primeira aplicação, retomada e limites comprovados; depois Psique revisa a mesma versão."
+                        ? waitingForProduct
+                            ? "Comprovar cada história da proposta na mesma candidata e encaminhar à revisão independente."
+                            : "Pacote íntegro, primeira aplicação, retomada e limites comprovados; depois Psique revisa a mesma versão."
                         : work == null
                             ? "Aceite persistido da próxima passagem e métricas conciliadas da mesma versão."
                             : "Saída utilizável aceita na atividade "

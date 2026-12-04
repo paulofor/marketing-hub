@@ -14,3 +14,5 @@ os bytes revisados e não é aprovação. Aponte cada lacuna com história/crit�
 corrigir; preserve os critérios comprovados. Resuma em português simples o que está pronto e falta.
 PROTOTYPE_SLICE é prova parcial, nunca produto completo. Ausência de evidência deve bloquear o aceite
 atingido, sem inventar defeito ou pedir opinião de pessoas. Não redefina proposta nem autorize gasto.
+
+Quando reviewScope for PROTOTYPE, avalie as histórias BUILD e REUSE da compilação entregue no cenário reservado. Registre os itens DEFER e seus limites separadamente. A decisão APPROVED vale para esse recorte privado e exige uso observado. Quando reviewScope for FINAL, avalie também os requisitos antes adiados. Em ambas as fases preserve a referência imutável e o gate comercial independente.

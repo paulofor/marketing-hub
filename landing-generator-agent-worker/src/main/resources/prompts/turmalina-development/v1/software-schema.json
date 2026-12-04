@@ -1,0 +1,163 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "humanSummary",
+    "decision",
+    "rationale",
+    "alternatives",
+    "selectedApproach",
+    "acceptanceCriteria",
+    "requiredChanges",
+    "buildId",
+    "specificationSha256",
+    "kind",
+    "sourceFiles",
+    "testFiles"
+  ],
+  "properties": {
+    "humanSummary": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 420,
+      "description": "Resumo em português simples: conclusão, motivo principal e próximo passo, em até três frases. Sem siglas, códigos ou detalhes técnicos; não inventar decisão do usuário."
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "READY",
+        "BLOCKED"
+      ]
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 1600
+    },
+    "alternatives": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "benefit",
+          "risk",
+          "effort",
+          "salesFit"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "benefit": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "risk": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          },
+          "effort": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          },
+          "salesFit": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "selectedApproach": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 700
+    },
+    "acceptanceCriteria": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 14,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 400
+      }
+    },
+    "requiredChanges": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "minLength": 5,
+        "maxLength": 500
+      }
+    },
+    "buildId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "specificationSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "SOURCE_PROPOSAL"
+      ]
+    },
+    "sourceFiles": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "content"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "testFiles": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "content"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

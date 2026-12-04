@@ -66,14 +66,23 @@ class ProductValueDeliveryServiceTest {
                         + ProductValueContract.hash(spec))));
     var technical = task(journey.getProcessDefinition(), id, "technicalHomologation");
     technical.setStatus("COMPLETED");
-    technical.setResultJson(
+    var technicalResult =
         json.createObjectNode()
+            .put("contractVersion", "PDE_AGENT_TECHNICAL_HOMOLOGATION_V1")
+            .put("mode", "TECHNICAL")
+            .put("decision", "BLOCKED")
             .put("productId", id)
             .put("sourceReference", "experiment:" + id)
             .put("productSlug", "fixture-" + id)
-            .put("prototypeVersion", "v1")
-            .toString());
+            .put("prototypeVersion", "v1");
+    technical.setResultJson(technicalResult.toString());
     history.add(technical);
+    assertThatThrownBy(
+            () ->
+                service.verify(journey.getProcessDefinition(), journey.getSourceReference(), false))
+        .hasMessageContaining("homologação técnica aprovada");
+    verifyNoInteractions(evidence);
+    technical.setResultJson(technicalResult.put("decision", "APPROVED").toString());
     var report = report(baseline, spec);
     when(evidence.resolve("fixture-" + id, "v1")).thenReturn(Optional.of(report));
     service.verify(journey.getProcessDefinition(), journey.getSourceReference(), false);

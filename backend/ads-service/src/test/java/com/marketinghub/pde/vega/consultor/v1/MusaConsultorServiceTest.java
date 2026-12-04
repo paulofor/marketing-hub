@@ -327,6 +327,48 @@ class MusaConsultorServiceTest {
         .isEqualTo("Cor e criatividade");
   }
 
+  /** Retira a preferência sem alterar escolhas e rascunho, mesmo após nova orientação. */
+  @Test
+  void removesRememberedPreferenceWithoutRewritingHistory() {
+    String token = access(71022);
+    generate(token, "saved-preference-001", 0, "almoço", null);
+    service.command(
+        token,
+        "save",
+        json.valueToTree(Map.of("operationId", "saved-preference-001", "revision", 1)),
+        false);
+    var original = service.workspace(token);
+    var command = json.createObjectNode().put("revision", 2).put("value", "");
+    service.command(token, "preference", command, false);
+    var updated = service.workspace(token);
+    assertThat(updated.path("revision").asInt()).isEqualTo(3);
+    assertThat(updated.path("preference").asText()).isEmpty();
+    for (String field : List.of("draft", "choices", "latestOperation"))
+      assertThat(updated.path(field)).isEqualTo(original.path(field));
+    assertThatThrownBy(() -> service.command(token, "preference", command, false))
+        .isInstanceOf(ResponseStatusException.class);
+
+    var next =
+        service.command(
+            token,
+            "generate",
+            json.valueToTree(
+                Map.of(
+                    "operationKey",
+                    "next-preference-001",
+                    "revision",
+                    3,
+                    "parentChoiceId",
+                    "saved-preference-001",
+                    "answers",
+                    Map.of("occasion", "videochamada"))),
+            false);
+    assertThat(next.path("answers").path("stylePreference").asText())
+        .isEqualTo("Ainda estou descobrindo");
+    assertThat(service.workspace(token).path("choices")).isEqualTo(original.path("choices"));
+    assertThat(service.workspace(token).path("preference").asText()).isEmpty();
+  }
+
   /** A sessão começa com ciência explícita e nenhuma resposta pronta de fixture. */
   private String access(long cycle) {
     var issued = service.issue(cycle);

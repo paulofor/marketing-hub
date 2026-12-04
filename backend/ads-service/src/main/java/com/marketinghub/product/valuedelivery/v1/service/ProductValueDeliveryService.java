@@ -21,6 +21,10 @@ public class ProductValueDeliveryService implements AgentTaskCompletionHook {
   public static final String PROCESS = "pde-construction-approval";
   public static final Set<String> REVIEWS =
       Set.of("psiqueAdherent", "psiqueRecovery", "psiqueSafety", "commercialIntegrityReview");
+
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private com.marketinghub.turmalina.development.v1.service.SoftwareDevelopmentService development;
+
   private final ProductRepository products;
   private final AgentTaskRepository tasks;
   private final PdeOperationalControlEvidence evidence;
@@ -81,6 +85,11 @@ public class ProductValueDeliveryService implements AgentTaskCompletionHook {
    * Expõe plano e provas exatas aos agentes, sem iniciar tarefa nem alterar a fotografia original.
    */
   public JsonNode context(AgentTask task, AgentTaskTargetResponse target) {
+    if (development != null && development.supports(task)) {
+      var construction = json.createObjectNode();
+      construction.set("softwareDevelopment", development.job(task));
+      return construction;
+    }
     JsonNode baseline = read(task.getProductBigIdeaJson()).path("valueDeliveryBaseline");
     if (!baseline.path("applicable").asBoolean()) return json.createObjectNode();
     var result = json.createObjectNode();
@@ -94,6 +103,23 @@ public class ProductValueDeliveryService implements AgentTaskCompletionHook {
       result.put("specificationTaskId", specification.getId());
       result.put(
           "specificationReference", "VALUE_SPECIFICATION:" + ProductValueContract.hash(spec));
+      if (development != null && REVIEWS.contains(task.getProcessActivityId())) {
+        var delivered = development.reviewDelivery(specification, false);
+        if (delivered.isPresent()) {
+          var proof = delivered.get();
+          if (!proof.has("privateUrl")) {
+            result.set("pendingSoftwareDevelopment", proof);
+            return result;
+          }
+          result.set("implementationEvidence", proof);
+          result.put("reviewScope", proof.path("mode").asText());
+          result.put(
+              "reviewReference",
+              com.marketinghub.turmalina.development.v1.service.SoftwareDevelopmentService
+                  .reference(proof));
+          return result;
+        }
+      }
       if (target != null)
         evidence
             .resolve(target.productSlug(), target.experienceVersion())
@@ -130,13 +156,14 @@ public class ProductValueDeliveryService implements AgentTaskCompletionHook {
       if ("journey".equals(task.getProcessActivityId())) {
         completeBaseline(baseline);
         ProductValueContract.specification(baseline, result.path("valueSpecification"));
+        if (development != null && "READY".equals(result.path("decision").asText()))
+          development.accepted(task, result.path("valueSpecification"), baseline);
       } else {
         var history = history(task.getProcessDefinition(), task.getSourceReference());
         JsonNode spec = specification(history);
         String reference = "VALUE_SPECIFICATION:" + ProductValueContract.hash(spec);
         if (REVIEWS.contains(task.getProcessActivityId())) {
-          JsonNode report = report(history, baseline, spec);
-          reference = reviewReference(spec, report);
+          reference = privateReviewReference(history, baseline, spec);
         }
         if ("deliverables".equals(task.getProcessActivityId())) {
           completeBaseline(baseline);
@@ -173,24 +200,61 @@ public class ProductValueDeliveryService implements AgentTaskCompletionHook {
           "A nova execução não fixou o tipo e a proposta. Corrija a origem antes de revisar.");
     if (!baseline.path("applicable").asBoolean()) return;
     JsonNode spec = specification(history);
-    JsonNode report = report(history, baseline, spec);
-    if (includeReviews)
+    String reference = privateReviewReference(history, baseline, spec);
+    if (includeReviews) {
+      // A liberação comercial continua exigindo a prova integral e a especificação de produto.
+      report(history, baseline, spec);
       for (String activity : REVIEWS) {
         AgentTask review = latest(history, activity);
         if (review == null
             || !"COMPLETED".equals(review.getStatus())
-            || !contains(read(review.getResultJson()), reviewReference(spec, report)))
+            || !contains(read(review.getResultJson()), reference))
           throw new IllegalArgumentException(
               "Falta revisão independente da mesma proposta e implementação: " + activity);
       }
+    }
   }
 
-  /** Consulta o catálogo de provas já existente e exige a identidade da homologação real. */
+  /** Separa a revisão do software entregue da liberação da proposta integral no gate comercial. */
+  private String privateReviewReference(List<AgentTask> history, JsonNode baseline, JsonNode spec) {
+    var journey = latest(history, "journey");
+    if (development != null && journey != null) {
+      var delivered = development.reviewDelivery(journey, true);
+      if (delivered.isPresent()) {
+        var proof = delivered.get();
+        var technical = latest(history, "technicalHomologation");
+        var tested = technical == null ? json.createObjectNode() : read(technical.getResultJson());
+        if (technical == null
+            || !"COMPLETED".equals(technical.getStatus())
+            || !"APPROVED".equals(tested.path("decision").asText())
+            || !"PDE_AGENT_TECHNICAL_HOMOLOGATION_V1"
+                .equals(tested.path("contractVersion").asText())
+            || !"TECHNICAL".equals(tested.path("mode").asText())
+            || !proof.path("prototypeVersion").equals(tested.path("prototypeVersion"))
+            || !proof.path("privateUrl").equals(tested.path("publicUrl"))
+            || !proof.path("sourceReference").equals(tested.path("sourceReference"))
+            || proof.path("productId").asLong() != tested.path("productId").asLong()
+            || !proof.path("specificationSha256").asText().equals(ProductValueContract.hash(spec)))
+          throw new IllegalArgumentException(
+              "Psique aguarda a homologação técnica da candidata privada da mesma execução.");
+        return com.marketinghub.turmalina.development.v1.service.SoftwareDevelopmentService
+            .reference(proof);
+      }
+    }
+    return reviewReference(spec, report(history, baseline, spec));
+  }
+
+  /** Consulta o catálogo de provas após conferir o aceite técnico e sua identidade. */
   private JsonNode report(List<AgentTask> history, JsonNode baseline, JsonNode spec) {
     AgentTask technical = latest(history, "technicalHomologation");
     if (technical == null || !"COMPLETED".equals(technical.getStatus()))
       throw new IllegalArgumentException("A implementação ainda precisa da homologação técnica.");
     JsonNode tested = read(technical.getResultJson());
+    if (!"PDE_AGENT_TECHNICAL_HOMOLOGATION_V1".equals(tested.path("contractVersion").asText())
+        || !"TECHNICAL".equals(tested.path("mode").asText())
+        || !"APPROVED".equals(tested.path("decision").asText()))
+      throw new IllegalArgumentException(
+          "A implementação ainda precisa de homologação técnica aprovada.");
     String version = tested.path("prototypeVersion").asText();
     JsonNode report =
         evidence

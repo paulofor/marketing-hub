@@ -18,6 +18,10 @@ public interface ProcessRunRepository extends JpaRepository<ProcessRun, Long> {
       "select new com.marketinghub.businessprocess.automation.v1.service.status.ProcessRunIdentity(r.productId, r.processDefinitionId) from ProcessRun r where r.id = :id")
   Optional<ProcessRunIdentity> identity(@Param("id") Long id);
 
+  /** Localiza o pai da especificação sem escolher outra cadeia ou ciclo por recência. */
+  List<ProcessRun> findByProductIdAndProcessDefinitionIdAndSourceReference(
+      Long productId, Long processId, String sourceReference);
+
   /** Localiza a execução idempotente do contexto congelado. */
   Optional<ProcessRun> findByScopeKey(String scopeKey);
 

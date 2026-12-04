@@ -1861,6 +1861,7 @@ public class CustomerBpmTaskConsumer {
   }
 
   /** Preserva o contexto acessado e comprova que Psique não realizou efeito externo. */
+  /** Vincula as avaliações por captura à especialidade realmente exercitada pelo harness. */
   private String evidence(
       Map<String, Object> task,
       List<BpmVisualEvidenceBackendClient.UploadedVisualEvidence> visualEvidence)
@@ -1876,6 +1877,18 @@ public class CustomerBpmTaskConsumer {
       evidence.put("visualEvidenceCount", visualEvidence.size());
     }
     if (task.get("visualCapture") != null) evidence.put("visualCapture", task.get("visualCapture"));
+    var scope = json.valueToTree(task.get("agentScenarioExecution"));
+    if (KitPremiumVisualReview.VERSION.equals(scope.path("visualReviewContract").asText())
+        && scope.path("scenarios").size() == 1) {
+      var scenario = scope.path("scenarios").get(0);
+      var proof = json.createObjectNode();
+      proof.set("prototypeVersion", scope.path("prototypeVersion"));
+      proof.set("scenarioCode", scenario.path("scenarioCode"));
+      proof.set("specialtyCode", scenario.path("specialtyCode"));
+      proof.set("screenshotEvidenceIds", scenario.path("screenshotEvidenceIds"));
+      proof.set("zipSha256", scenario.path("zipSha256"));
+      evidence.put("kitVisualReviewScope", proof);
+    }
     if ("opala-commercial-preparation-v1".equals(processCode(task)))
       evidence.put(
           "opalaScope",

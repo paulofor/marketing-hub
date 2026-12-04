@@ -8,12 +8,31 @@ import java.util.HexFormat;
 import java.util.Set;
 
 /** Responsabilidade: vincular suplemento de prova ao parecer exato, sem conceder aprovação. */
-final class PdeReviewEvidenceReevaluation {
+@lombok.extern.slf4j.Slf4j
+public final class PdeReviewEvidenceReevaluation {
   private static final Set<String> REVIEWS =
       Set.of("psiqueAdherent", "psiqueRecovery", "psiqueSafety", "commercialIntegrityReview");
 
   /** Impede instância de uma política sem estado. */
   private PdeReviewEvidenceReevaluation() {}
+
+  /** Confere a vinculação e a data do suplemento antes de permitir nova revisão. */
+  public static boolean isNewerMatch(
+      JsonNode report, AgentTask rejected, Long productId, String reference) {
+    try {
+      return rejected.getUpdatedAt() != null
+          && java.time.Instant.parse(report.path("generatedAt").asText())
+              .isAfter(rejected.getUpdatedAt())
+          && matches(report, rejected, productId, reference);
+    } catch (Exception ex) {
+      log.warn(
+          "Complemento de revisão inválido taskId={} productId={}",
+          rejected.getId(),
+          productId,
+          ex);
+      return false;
+    }
+  }
 
   /**
    * Permite somente reavaliar a lacuna documentada com a implementação preservada; novo bloqueio,

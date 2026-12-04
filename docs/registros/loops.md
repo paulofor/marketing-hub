@@ -11969,3 +11969,12 @@ A mesma entrega reproduziu uma falha independente de CI. O gate do PDE dependia
 de um build diário de FFmpeg removido pelo fornecedor. O instalador usa agora a
 edição mensal com hash fixado e teste real do SVG, sem regerar ativos publicados.
 [Retenção e verificação](../homologacao/pde-ci-ffmpeg-retencao-mensal-20261129.md).
+
+### Recorrência do LOOP-PDE-CONTROLES-SEM-PROVA-CONCILIADA — revisão #940
+
+A classificação de Têmis aceitava complemento técnico, mas rejeitava a mesma
+classificação quando a fidelidade da promessa ainda dependia de provas visuais.
+A revisão v6 separa lacunas documentadas, riscos e falhas do contrato e vincula
+as pendências aos responsáveis. O replay do encaminhamento preserva a tentativa
+original e não reexecuta IA. O ensaio usa a configuração da #940, outro produto
+e um parecer de aprovação. [Evidências e matriz](../homologacao/capella-review-evidence-4109.md).

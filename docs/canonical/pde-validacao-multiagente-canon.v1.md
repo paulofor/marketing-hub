@@ -665,3 +665,14 @@ A passagem continua sob o backend: prova complementar → nova revisão de Têmi
 → Processo 4 no mesmo contexto. Pareceres e trabalho aceitos compatíveis são mantidos;
 retomada não concede autorização financeira ou comercial. Matriz e evidências:
 [recuperação da Vega](../homologacao/vega-cadeia-prova-retomada-2026-11-17.md).
+
+## Complemento de prova na revisão independente
+
+Quando Têmis identificar cobertura insuficiente sem defeito demonstrado, registra
+o critério, a especialidade aplicável, a limitação observada e a prova que permite
+reavaliar. O backend encaminha prova técnica a Dédalo e avaliação visual
+independente a Psique, com vínculo à candidata e ao parecer. Provas aprovadas de
+um cenário ou especialidade preservam aquele escopo. O complemento é vinculado
+à execução original sem reescrever seu parecer, repetir provas compatíveis ou
+autorizar efeitos comerciais. A retomada da revisão independente depende da
+prova executada correspondente. [Caso e regressão](../homologacao/capella-review-evidence-4109.md).

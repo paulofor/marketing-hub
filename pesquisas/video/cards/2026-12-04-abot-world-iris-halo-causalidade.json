@@ -1,0 +1,18 @@
+{
+  "cardKey": "video-abot-world-iris-halo-causalidade-2026-12",
+  "title": "ABot-World 0.5 — causalidade física em vídeos interativos",
+  "finding": "Relatório técnico divulgado em 04/12: treinamento de 150 mil a 1,2 milhão de exemplos elevou índice físico Iris de 32,43 para 68,07 e Halo de 41,50 para 84,32.",
+  "mechanism": "PhysTracer seleciona cadeias causais; EventAlign associa eventos localizados ao tempo; falhas de rollouts orientam novos dados; memória e controle interativo.",
+  "commercialApplication": "Prototipar demonstrações interativas de produtos e narrativas cujas ações alteram estados persistentes.",
+  "evidenceStrength": "Preprint submetido 03/12 e relatório anunciado 04/12; avaliação autoral em 319 casos por Qwen3.8-27B.",
+  "experimentHypothesis": "Testar persistência de objetos e consequências de ações em demonstrações de produtos, com revisão humana.",
+  "risks": "Não tratar como simulador físico validado. Iris tem Apache 2.0 com avisos de terceiros; Halo é hospedado, sem pesos públicos confirmados.",
+  "limits": "Iris 5B sem áudio, 1280x704 a cerca de 21 fps em RTX 5090; Halo 30B com som a 24 fps em 720p usa quatro B200. Modelos lançados em novembro, novidade é relatório.",
+  "sourceSha256": "904a6339946469749f3e329f9658330038f73fa22d4aeb11dbe3bc6d5c759445",
+  "sourceTitle": "ABot-World 0.5 — causalidade física em vídeos interativos",
+  "validUntil": "2027-03-04",
+  "collection": "video",
+  "publishedOn": "2026-12-04",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/video/cards/fontes/2026-12-04-abot-world-iris-halo-causalidade.md"
+}

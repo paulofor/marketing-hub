@@ -1,0 +1,18 @@
+{
+  "cardKey": "perfil-preferencia-visual-validacao-comparacoes",
+  "collection": "neuromarketing",
+  "title": "Validar perfis de preferência visual com comparações informativas",
+  "finding": "Modelos pessoais melhoraram a previsão de escolhas visuais em 5,2 p.p. no PAMELA e 2,3 p.p. no TASTE. Reagrupar as mesmas avaliações em conjuntos visualmente semelhantes reduziu a acurácia em 1,35 p.p. no teste fixo do PAMELA.",
+  "mechanism": "Contrastes amplos podem revelar dimensões de preferência; a organização dos dados afeta o perfil aprendido. Mecanismo psicológico não isolado.",
+  "commercialApplication": "Psique deve testar perfis visuais consentidos e corrigíveis contra uma referência coletiva na revisão de criativos, sem presumir preferência de compra.",
+  "evidenceStrength": "Preprint; análises retrospectivas de duas bases, 152 pessoas no PAMELA e 10 designers no TASTE; reagrupamento analítico controlado em 87 pessoas.",
+  "publishedOn": "2026-12-04",
+  "validUntil": "2027-01-18",
+  "experimentHypothesis": "Com orçamento de feedback igual, comparar imagens variadas com imagens muito semelhantes; medir acurácia em escolhas inéditas, esforço e satisfação. Verificar vendas separadamente.",
+  "risks": "Não confundir preferência estética com intenção de compra nem instabilidade do modelo com inconsistência humana; oferecer correção e exclusão do perfil.",
+  "limits": "Referência coletiva do PAMELA conhece avaliações alheias das imagens de teste; nenhum teste prospectivo de elicitação, anúncio, prazer neural ou venda.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/design-experiencia/cards/fontes/2026-12-04-perfil-preferencia-visual.md",
+  "sourceTitle": "Preferências visuais: validar perfis pessoais e a organização das comparações",
+  "sourceSha256": "d201c1ea075acbd0e663fa7df9298237f32048a01bf98bb646a2d349e90872f5"
+}

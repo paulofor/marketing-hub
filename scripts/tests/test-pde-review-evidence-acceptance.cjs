@@ -11,7 +11,7 @@ test('C1 Revisão PDE preserva a #940 e encaminha as provas sem liberar o gate',
   mkdirSync(evidence, { recursive: true });
   const suites = [
     ['backend', 'backend/ads-service/pom.xml',
-      'PdeReviewEvidenceDelegationTest,AgentTaskServiceTest,ProcessRunConstructionContinuationPersistenceTest,PdeAgentValidationReworkReadinessProviderTest,PdeOperationalControlEvidenceTest,PdeAgentValidationGateActivityExecutorTest'],
+      'PdeReviewEvidenceDelegationTest,AgentTaskServiceTest,AgentHarnessCatalogTest,ProcessRunConstructionContinuationPersistenceTest,PdeAgentValidationReworkReadinessProviderTest,PdeOperationalControlEvidenceTest,PdeAgentValidationGateActivityExecutorTest'],
     ['temis', 'meta-ad-approver-worker/pom.xml',
       'CommercialBpmTaskConsumerTest,CodexTransportIntegrationTest,PdeReviewArtifactLoaderTest'],
     ['psique', 'customer-agent-worker/pom.xml',

@@ -72,3 +72,8 @@ reserva concorrente, deduplicação, acesso, recusa de callback incompatível e
 limite de transferências. O teste declara a capacidade do compositor, confirma
 que a fila fica vazia sem essa declaração e exercita a orientação de segurança
 dentro do kit. Esses resultados usam dados e contextos sintéticos.
+
+O CI apontou duas fontes comportamentais ainda ausentes do catálogo de agentes.
+O catálogo operacional de Têmis passou a listar o novo prompt e o schema, e o
+teste de cobertura do catálogo passou a integrar o aceite TAP. Isso preserva a
+inspeção das versões e evita repetir a omissão em mudanças do contrato.

@@ -1,0 +1,18 @@
+{
+  "cardKey": "credibilidade-influenciador-virtual-intencao-compra",
+  "collection": "momentos-de-compra-b2c",
+  "title": "Avaliar credibilidade de apresentadores além da aparência",
+  "finding": "Meta-análise de 50 estudos: credibilidade geral correlacionou-se com intenção de compra (r=0,38). A associação foi maior para influenciadores virtuais (0,52) do que humanos (0,32; p=0,02), sem demonstrar maior credibilidade média ou vendas.",
+  "mechanism": "Hipótese: informação competente e verificável pode reduzir incerteza; aparência isolada pode não bastar. Não foi isolado mecanismo causal.",
+  "commercialApplication": "Íris pode comparar apresentadores humanos e virtuais claramente identificados, mantendo oferta e demonstração verificável; Têmis deve rejeitar testemunhos fictícios.",
+  "evidenceStrength": "Síntese quantitativa de associações, com heterogeneidade muito alta, harmonização de coeficientes e sem avaliação formal de risco de viés. Não comprova causalidade.",
+  "publishedOn": "2026-12-05",
+  "validUntil": "2027-01-19",
+  "experimentHypothesis": "Em teste randomizado, demonstração verificável pode melhorar compreensão, credibilidade e pagamentos em relação a descrição genérica; testar interação com tipo de apresentador, mantendo oferta e transparência.",
+  "risks": "Confundir intenção com venda ou diferença de correlação com superioridade de avatares; inventar depoimentos, experiência pessoal ou autoridade.",
+  "limits": "Poucos efeitos de influenciadores virtuais; moderador sensível à exclusão de estudos. Não há prova de efeito comercial no Marketing Hub.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/design-experiencia/cards/fontes/2026-12-05-credibilidade-influenciadores.md",
+  "sourceTitle": "Credibilidade percebida de influenciadores e intenção de compra",
+  "sourceSha256": "b65bf254698b2af35d82b5c9535818f634f06b0c980f6bd2fe96a8934ede0491"
+}

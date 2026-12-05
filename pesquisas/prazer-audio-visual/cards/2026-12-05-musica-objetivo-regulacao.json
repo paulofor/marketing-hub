@@ -1,0 +1,18 @@
+{
+  "cardKey": "musica-objetivo-regulacao",
+  "collection": "prazer-audio-visual",
+  "title": "Música e objetivo de regulação emocional",
+  "finding": "Em 852 universitários chineses, uso habitual de música para regulação emocional associou-se a florescimento; associações indiretas via reavaliação cognitiva e supressão expressiva tiveram sinais opostos.",
+  "mechanism": "Hipótese: a finalidade da escuta e a estratégia regulatória podem modificar a experiência; mediação transversal não demonstra mecanismo causal.",
+  "commercialApplication": "Testar recomendação musical opcional por finalidade não clínica declarada versus recomendação apenas por preferência, mantendo volume, duração e familiaridade equivalentes.",
+  "evidenceStrength": "Moderada-baixa para associações transversais; baixa para intervenção, prazer e aplicação comercial.",
+  "publishedOn": "2026-12-05",
+  "validUntil": "2027-01-19",
+  "experimentHypothesis": "Em adultos voluntários randomizados, recomendação por finalidade declarada poderá melhorar adequação percebida e agrado sem aumentar desconforto. Medir também escolha voluntária de repetir.",
+  "risks": "Não inferir saúde mental, não explorar vulnerabilidades, não prometer efeito terapêutico. Permitir recusa e silêncio; minimizar dados.",
+  "limits": "Uma universidade, autorrelato, sem covariáveis no modelo principal, sem manipulação musical nem validação externa. Não mediu prazer imediato, dopamina ou vendas.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/prazer-audio-visual/cards/fontes/2026-12-05-musica-objetivo-regulacao-v1.md",
+  "sourceTitle": "Música e objetivo de regulação emocional — v1",
+  "sourceSha256": "aca30c00c274d1f4de58dbda34494f48129f90d382dc480150775e7fdf2d2c5a"
+}

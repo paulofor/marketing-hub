@@ -1,0 +1,18 @@
+{
+  "cardKey": "identidade-personalizada-compartilhamento-voluntario",
+  "collection": "neuromarketing",
+  "title": "Representação de identidade pessoal como hipótese de compartilhamento",
+  "finding": "Spotify reportou mais de 225 milhões de usuários engajados e 635 milhões de compartilhamentos em 24 horas no Wrapped 2026; mais de 130 milhões foram de cartões personalizados de artistas.",
+  "mechanism": "Hipótese: uma representação visual de preferências reais facilita a expressão de identidade e motiva a distribuição voluntária. Novidade e sazonalidade também podem explicar parte do comportamento.",
+  "commercialApplication": "Criar uma peça visual personalizada com dados consentidos, prévia editável e compartilhamento opcional; comparar com resumo factual.",
+  "evidenceStrength": "Moderada para comportamento agregado reportado pela empresa; baixa para causalidade e impacto comercial.",
+  "publishedOn": "2026-12-05",
+  "validUntil": "2027-01-19",
+  "experimentHypothesis": "Em teste randomizado com oferta e dados equivalentes, a peça de identidade aumentará compartilhamentos por exposto e visitas qualificadas sem elevar reclamações. Medir também pagamentos reconciliados.",
+  "risks": "Exposição indevida de dados, identificação incorreta, pressão social, compartilhamentos sem aquisição ou compras.",
+  "limits": "Sem auditoria independente ou teste causal; não há medição neural. Compartilhamentos não são usuários únicos, vendas ou receita incremental.",
+  "sourceKind": "MARKDOWN",
+  "sourceUri": "repo:pesquisas/ia-aplicada/cards/fontes/2026-12-05-spotify-wrapped-identidade.md",
+  "sourceTitle": "Spotify Wrapped 2026: identidade e compartilhamento",
+  "sourceSha256": "6f309c87cb4c7ca30acc26cde4743ef92be8bfd3c0030ba48fb45ce974cb1306"
+}

@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import MusaConsultorInstall from "./MusaConsultorInstall";
+import { readMusaPhotoColor } from "./musaPhotoColor";
 import "./musaContinuous.css";
 const base = "/api/pde/vega/consultor/v1";
 type Answers = {
@@ -15,6 +17,7 @@ type Orientation = {
   reason: string;
   limitation: string;
   continuity: string;
+  photoAdvice?: string;
   parentChoiceId?: string;
 };
 type Workspace = {
@@ -58,6 +61,8 @@ export default function MusaContinuousApp() {
   const [key, setKey] = useState("");
   const [cycleId, setCycleId] = useState("22");
   const [privateLink, setPrivateLink] = useState("");
+  const [photoAllowed, setPhotoAllowed] = useState(false);
+  const [photoColor, setPhotoColor] = useState("");
   const pending = useRef<{ key: string; input: object } | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   async function api(path: string, payload?: unknown) {
@@ -122,6 +127,8 @@ export default function MusaContinuousApp() {
     setParent("");
     setAccepted(false);
     setPrivateLink("");
+    setPhotoAllowed(false);
+    setPhotoColor("");
     pending.current = null;
     await api("/login", { accessKey });
     setKey("");
@@ -161,6 +168,7 @@ export default function MusaContinuousApp() {
       revision: workspace.revision,
       answers,
       parentChoiceId: parent,
+      ...(photoColor ? { photoColor } : {}),
     };
     pending.current = {
       key: (input as { operationKey: string }).operationKey,
@@ -178,6 +186,8 @@ export default function MusaContinuousApp() {
     }
     pending.current = null;
     setResult(orientation);
+    setPhotoAllowed(false);
+    setPhotoColor("");
     await load();
     if (orientation.status === "COMPLETED") {
       await new Promise<void>((resolve) =>
@@ -294,6 +304,8 @@ export default function MusaContinuousApp() {
                   setAnswers(blank);
                   setResult(null);
                   setPrivateLink("");
+    setPhotoAllowed(false);
+    setPhotoColor("");
                 })
               }
             >
@@ -421,6 +433,47 @@ export default function MusaContinuousApp() {
                       </small>
                     </label>
                   )}
+                  {step === 2 && (
+                    <fieldset disabled={busy}>
+                      <legend>Usar a cor de uma peça da foto (opcional)</legend>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={photoAllowed}
+                          onChange={(e) => {
+                            pending.current = null;
+                            setPhotoAllowed(e.target.checked);
+                            setPhotoColor("");
+                          }}
+                        />
+                        Autorizo a leitura da cor desta peça para a próxima orientação.
+                      </label>
+                      <small>
+                        Centralize uma peça na foto. O navegador lê a cor. Só a
+                        categoria de cor vai para a orientação. A foto não é enviada
+                        nem guardada.
+                      </small>
+                      {photoAllowed && (
+                        <label>
+                          Escolher foto da peça
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={(e) => {
+                              const file = e.currentTarget.files?.[0];
+                              e.currentTarget.value = "";
+                              pending.current = null;
+                              setPhotoColor("");
+                              if (file) void run(async () => {
+                                setPhotoColor(await readMusaPhotoColor(file));
+                              });
+                            }}
+                          />
+                        </label>
+                      )}
+                      {photoColor && <p role="status">Cor pronta para usar: {photoColor.toLowerCase()}.</p>}
+                    </fieldset>
+                  )}
                   <div className="musa-actions">
                     {step > 0 && (
                       <button
@@ -458,6 +511,7 @@ export default function MusaContinuousApp() {
                         <p className="eyebrow">Sua orientação</p>
                         <h2>{result.answers.occasion}</h2>
                         <p>{result.action}</p>
+                        {result.photoAdvice && <p>{result.photoAdvice}</p>}
                         {result.continuity && <p>{result.continuity}</p>}
                         <details>
                           <summary>Por que essa escolha?</summary>
@@ -538,6 +592,31 @@ export default function MusaContinuousApp() {
                   Guarde uma escolha para adaptá-la à próxima ocasião sem contar
                   tudo de novo.
                 </p>
+                <label>
+                  Preferência para novas combinações
+                  <select
+                    disabled={busy}
+                    value={workspace.preference}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      void run(async () => {
+                        await command("preference", {
+                          value,
+                          revision: workspace.revision,
+                        });
+                        await load();
+                        setMessage(
+                          "Preferência atualizada. As combinações salvas foram preservadas.",
+                        );
+                      });
+                    }}
+                  >
+                    <option value="">Sem preferência lembrada</option>
+                    {preferences.map((value) => (
+                      <option key={value}>{value}</option>
+                    ))}
+                  </select>
+                </label>
                 {choiceEntries.length === 0 && (
                   <p>
                     Nenhuma escolha salva ainda. O rascunho fica separado do
@@ -556,8 +635,7 @@ export default function MusaContinuousApp() {
                           ...choice.answers,
                           occasion: "",
                           stylePreference:
-                            workspace.preference ||
-                            choice.answers.stylePreference,
+                            workspace.preference || "Ainda estou descobrindo",
                         });
                         setParent(id);
                         setStep(0);
@@ -600,6 +678,12 @@ export default function MusaContinuousApp() {
           </footer>
         </>
       )}
+      <MusaConsultorInstall
+        valueAvailable={
+          Boolean(workspace?.consented) &&
+          (result?.status === "COMPLETED" || choiceEntries.length > 0)
+        }
+      />
     </main>
   );
 }

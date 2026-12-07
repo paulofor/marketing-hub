@@ -27,6 +27,17 @@ public class MusaConsultorService {
   private final VegaPrivateSessionRepository sessions;
   private final LearningSalesCycleRepository cycles;
   private final ObjectMapper json;
+  private static final Map<String, String> PHOTO_ADVICE =
+      Map.of(
+          "VERMELHO", "Se quiser destacar o vermelho, mantenha uma das outras peças em tom neutro.",
+          "LARANJA", "Para equilibrar o laranja, experimente uma peça neutra que você já separou.",
+          "AMARELO", "Para manter o amarelo como destaque, teste as outras peças em tons neutros.",
+          "VERDE", "Se quiser suavizar o verde, procure um tom claro nas peças que já separou.",
+          "AZUL", "Para destacar o azul, teste com a peça mais clara entre as que já separou.",
+          "ROXO",
+              "Para destacar o roxo, veja qual das peças que você já tem funciona como fundo neutro.",
+          "NEUTRA",
+              "Se quiser mais contraste, experimente o acessório colorido que já tiver à mão.");
   private static final Set<String> SIGNALS =
       Set.of(
           "EXPERIENCE_STARTED",
@@ -79,6 +90,7 @@ public class MusaConsultorService {
                 "requiredSignals",
                 SIGNALS));
     contract.put("sessionLimit", 18);
+    contract.put("photoInputMode", "LOCAL_GARMENT_COLOR");
     return contract;
   }
 
@@ -308,11 +320,25 @@ public class MusaConsultorService {
         revision(data, input);
         var fields = answers(input.path("answers"), false);
         data.set("draft", json.valueToTree(fields));
-        if (fields.containsKey("stylePreference") && !fields.get("stylePreference").isBlank())
-          data.put("preference", fields.get("stylePreference"));
+        rememberPreference(data, fields.get("stylePreference"));
         if (!data.has("journeyStartedAt")) data.put("journeyStartedAt", Instant.now().toString());
         data.put("revision", data.path("revision").asInt() + 1);
         result = data.path("draft");
+      }
+      case "preference" -> {
+        consent(row);
+        revision(data, input);
+        var preference = input.path("value");
+        require(
+            preference.isTextual()
+                && (preference.asText().isEmpty()
+                    || com.marketinghub.pde.vega.style.v1.service.VegaStyleInput.PREFERENCES
+                        .contains(preference.asText())),
+            "Escolha uma preferência disponível ou retire a preferência.");
+        data.put("preference", preference.asText());
+        data.put("preferenceExplicit", true);
+        data.put("revision", data.path("revision").asInt() + 1);
+        result = data.path("preference");
       }
       case "generate" -> {
         consent(row);
@@ -395,8 +421,14 @@ public class MusaConsultorService {
     return out;
   }
 
-  /** Combina escolha recuperada, contexto novo e preferência vigente antes da regra real. */
+  /** Combina contexto, preferência vigente e cor opcional para orientar com as peças declaradas. */
   private JsonNode generate(VegaPrivateSession row, ObjectNode data, JsonNode input) {
+    var inputFields = input.fieldNames();
+    var allowedFields =
+        Set.of("operationKey", "revision", "answers", "parentChoiceId", "photoColor");
+    while (inputFields.hasNext())
+      require(
+          allowedFields.contains(inputFields.next()), "Entrada de orientação fora do contrato.");
     String key = input.path("operationKey").asText();
     require(key.matches("[A-Za-z0-9-]{16,80}"), "Chave de recuperação inválida.");
     var existing = data.path("operations").path(key);
@@ -419,7 +451,11 @@ public class MusaConsultorService {
           .path("answers")
           .fields()
           .forEachRemaining(e -> fields.put(e.getKey(), e.getValue().asText()));
-      if (data.has("preference")) fields.put("stylePreference", data.path("preference").asText());
+      if (data.has("preference")) {
+        String remembered = data.path("preference").asText();
+        fields.put(
+            "stylePreference", remembered.isBlank() ? "Ainda estou descobrindo" : remembered);
+      }
     }
     fields.putAll(answers(input.path("answers"), false));
     answers(json.valueToTree(fields), true);
@@ -432,6 +468,10 @@ public class MusaConsultorService {
             .toLowerCase(Locale.ROOT)
             .matches(".*(inferior|superior|racis|emagrec|feia|gorda|clarear pele).*"),
         "Esta orientação respeita autonomia e diversidade. Não avalia corpos ou identidades.");
+    var color = input.path("photoColor");
+    require(
+        color.isMissingNode() || (color.isTextual() && PHOTO_ADVICE.containsKey(color.asText())),
+        "A cor precisa vir de uma foto lida no navegador ou ficar em branco.");
     var decision = VegaContextualStyleRules.decide("continuous", canonical, Map.of());
     var op = json.createObjectNode();
     op.set("request", input.deepCopy());
@@ -444,6 +484,8 @@ public class MusaConsultorService {
     op.put("ruleId", decision.ruleId());
     op.put("action", decision.status().equals("COMPLETED") ? decision.actions().getFirst() : "");
     op.put("reason", decision.summary());
+    if (color.isTextual() && "COMPLETED".equals(decision.status()))
+      op.put("photoAdvice", PHOTO_ADVICE.get(color.asText()));
     op.put("limitation", decision.limitation());
     op.put(
         "continuity",
@@ -458,7 +500,7 @@ public class MusaConsultorService {
     ((ObjectNode) data.path("operations")).set(key, op);
     data.put("lastOperationId", key);
     data.set("draft", json.valueToTree(fields));
-    data.put("preference", pref);
+    rememberPreference(data, pref);
     data.put("revision", data.path("revision").asInt() + 1);
     data.withObject("/signals")
         .withObject("/EXPERIENCE_STARTED")
@@ -486,6 +528,12 @@ public class MusaConsultorService {
     ((ObjectNode) data.path("choices")).set(id, choice);
     data.put("revision", data.path("revision").asInt() + 1);
     return choice;
+  }
+
+  /** Preserva a escolha explícita de memória e mantém o comportamento dos acessos antigos. */
+  private void rememberPreference(ObjectNode data, String preference) {
+    if (!data.path("preferenceExplicit").asBoolean() && preference != null && !preference.isBlank())
+      data.put("preference", preference);
   }
 
   /** Confirma sinais isolados por operação, sem converter salvamento em uso ou venda. */

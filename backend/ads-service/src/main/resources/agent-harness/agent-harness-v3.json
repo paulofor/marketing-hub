@@ -2901,6 +2901,20 @@
         },
         {
           "artifactType": "PROMPT",
+          "name": "Desenvolvimento de software Turmalina",
+          "version": "v1",
+          "path": "landing-generator-agent-worker/src/main/resources/prompts/turmalina-development/v1/software.md",
+          "description": "Constrói arquivos de software e testes da especificação aceita e reutiliza o protótipo aprovado na versão final."
+        },
+        {
+          "artifactType": "OUTPUT_SCHEMA",
+          "name": "Fontes e testes da candidata privada",
+          "version": "v1",
+          "path": "landing-generator-agent-worker/src/main/resources/prompts/turmalina-development/v1/software-schema.json",
+          "description": "Vincula código e testes à ordem do Processo 3 antes da publicação privada."
+        },
+        {
+          "artifactType": "PROMPT",
           "name": "Construção orientada ao valor Turmalina",
           "version": "v4",
           "path": "landing-generator-agent-worker/src/main/resources/prompts/pde-construction/v4/turmalina-value-delivery.md",

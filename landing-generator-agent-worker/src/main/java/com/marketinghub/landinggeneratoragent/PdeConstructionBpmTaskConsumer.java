@@ -107,6 +107,13 @@ public class PdeConstructionBpmTaskConsumer {
               "pde-commercial-plan-v6",
               "APPROVE"),
           new BpmContract(
+              "turmalina-software-development-v1",
+              "implementSoftware",
+              "prompts/turmalina-development/v1/software.md",
+              "prompts/turmalina-development/v1/software-schema.json",
+              "turmalina-development-v1",
+              "READY"),
+          new BpmContract(
               "pde-tasting-proof-of-value",
               "materialization",
               "prompts/pde-tasting/v1/materialization.md",
@@ -173,6 +180,11 @@ public class PdeConstructionBpmTaskConsumer {
             return;
           }
           validateTaskContext(task, contract, json);
+          var reused = TurmalinaSoftwareBuild.reuse(task, json);
+          if (reused != null) {
+            enqueue(task, "result", reused);
+            return;
+          }
           var capture = new OpalaCommercialUiProofCapture(backend, json);
           JsonNode proofInput = capture.input(task);
           if (proofInput != null) {
@@ -893,6 +905,16 @@ public class PdeConstructionBpmTaskConsumer {
   /** Valida a saída funcional e o pedido de retorno, preservando callbacks históricos. */
   static void validate(JsonNode result, BpmContract contract) {
     String decision = result.path("decision").asText();
+    if ("turmalina-software-development-v1".equals(contract.processCode())
+        && "REUSE_TESTED_RELEASE".equals(result.path("kind").asText())) {
+      if (!"READY".equals(decision)
+          || !result.path("buildId").isIntegralNumber()
+          || result.path("buildId").asLong() <= 0
+          || !result.path("receiptSha256").asText().matches("[a-f0-9]{64}")
+          || !result.path("specificationSha256").asText().matches("[a-f0-9]{64}"))
+        throw new IllegalArgumentException("Recibo preservado de construção privada incompleto.");
+      return;
+    }
     boolean productArchitecture = "productArchitecture".equals(contract.activityId());
     List<String> allowedDecisions =
         productArchitecture ? List.of("APPROVE", "ADJUST", "REJECT") : List.of("READY", "BLOCKED");
@@ -1026,6 +1048,10 @@ public class PdeConstructionBpmTaskConsumer {
    */
   static void validateTaskContext(
       Map<String, Object> task, BpmContract contract, ObjectMapper json) {
+    if ("turmalina-software-development-v1".equals(contract.processCode())) {
+      TurmalinaSoftwareBuild.input(task, json);
+      return;
+    }
     if ("opala-commercial-preparation-v1".equals(contract.processCode())) {
       validateOpalaTaskContext(task, json);
       return;

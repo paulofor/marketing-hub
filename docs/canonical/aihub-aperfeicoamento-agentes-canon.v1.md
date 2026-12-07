@@ -749,3 +749,9 @@ O harness HTTP deve incluir os tratadores globais reais, além do contrato espec
 Na regressão de Dédalo, o tratador genérico consumia a recusa semântica como HTTP 500 quando
 descoberto primeiro. A prioridade explícita do advice específico e a fixture com o genérico
 primeiro comprovaram 422 nas duas rotas e nos 15 cenários integrados, prevenindo novo loop.
+
+### Desenvolvimento e revisão privada dos consultores Turmalina
+
+Dédalo transfere a Psique uma compilação cujo código, origem, contrato operacional e resultados de navegador estejam vinculados à mesma execução. A recuperação do callback reutiliza a resposta preservada. O comprovante de uso privado identifica o escopo que a agente deve percorrer. A decisão da agente registra a referência imutável em cada um dos três cenários. Uma revisão divergente, incompleta ou referente a outra compilação impede a preparação final.
+
+O indicador operacional é a passagem da especificação aceita à primeira avaliação independente da candidata utilizável na mesma execução. A adoção desse comportamento pode ser verificada por outro produto, por uma compilação divergente e pelo replay da mesma ordem. Receita e contribuição exigem conciliação posterior com o comportamento de mercado. [Registro da homologação](../homologacao/turmalina-desenvolvimento-4110.md).

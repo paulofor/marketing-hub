@@ -30,6 +30,9 @@ public class ProcessRunContext {
           .ProcessVersionContinuityLookup
       versionContinuity;
 
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private com.marketinghub.repository.jpa.processautomation.ProcessRunRepository runRepository;
+
   private final BusinessProcessActivityExecutionService activities;
   private final BusinessProcessDefinitionRepository processes;
   private final BusinessProcessChainDefinitionRepository chains;
@@ -127,6 +130,39 @@ public class ProcessRunContext {
                     command.chainId(),
                     processId,
                     command.sourceReference());
+    if (!explicitlyAdopted
+        && com.marketinghub.turmalina.development.v1.service.SoftwareDevelopmentService.PROCESS
+            .equals(process.getProcessCode())
+        && runRepository != null) {
+      var child =
+          runRepository
+              .findFirstByProductIdAndProcessDefinitionIdAndChainDefinitionIdAndLearningCycleIdAndSourceReferenceOrderByIdDesc(
+                  productId,
+                  processId,
+                  command.chainId(),
+                  command.learningCycleId(),
+                  command.sourceReference());
+      var origin =
+          child.map(ProcessRun::getParentRunId).flatMap(runRepository::findById).orElse(null);
+      if (origin != null
+          && productId.equals(origin.getProductId())
+          && command.chainId().equals(origin.getChainDefinitionId())
+          && Objects.equals(command.learningCycleId(), origin.getLearningCycleId())
+          && Objects.equals(command.sourceReference(), origin.getSourceReference())
+          && versionContinuity != null
+          && versionContinuity.permits(
+              productId,
+              command.learningCycleId(),
+              command.sourceReference(),
+              command.chainId(),
+              origin.getProcessDefinitionId()))
+        explicitlyAdopted =
+            calls(
+                process(origin.getProcessDefinitionId()),
+                process,
+                productTypeCode(productId),
+                new HashSet<>());
+    }
     if (!explicitlyAdopted && !belongs(process, memberIds, productTypeCode(productId)))
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "A versão do processo não pertence à cadeia informada.");

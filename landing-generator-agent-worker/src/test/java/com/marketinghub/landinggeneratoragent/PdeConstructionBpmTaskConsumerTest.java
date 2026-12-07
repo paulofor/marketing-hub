@@ -531,6 +531,7 @@ class PdeConstructionBpmTaskConsumerTest {
             "pde-construction-approval/deliverables",
             "pde-construction-approval/access",
             "pde-commercial-plan-offer/productArchitecture",
+            "turmalina-software-development-v1/implementSoftware",
             "pde-tasting-proof-of-value/materialization");
   }
 
@@ -548,6 +549,8 @@ class PdeConstructionBpmTaskConsumerTest {
             PdeConstructionBpmTaskConsumer.schemaResourceFor(
                 "pde-construction-approval", "deliverables"),
             PdeConstructionBpmTaskConsumer.schemaResourceFor("pde-construction-approval", "access"),
+            PdeConstructionBpmTaskConsumer.schemaResourceFor(
+                "turmalina-software-development-v1", "implementSoftware"),
             PdeConstructionBpmTaskConsumer.schemaResourceFor(
                 "pde-tasting-proof-of-value", "materialization"),
             PdeConstructionBpmTaskConsumer.schemaResourceFor(

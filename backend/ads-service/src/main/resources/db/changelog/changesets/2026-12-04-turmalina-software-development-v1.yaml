@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2026-12-04-turmalina-software-development-v1
+      author: codex
+      preConditions:
+        - onFail: HALT
+        - onError: HALT
+        - dbms:
+            type: mysql
+        - sqlCheck:
+            expectedResult: "1"
+            sql: SELECT COUNT(*) FROM business_process_definition p JOIN business_process_activity_definition a ON a.process_definition_id=p.id WHERE p.process_code='pde-construction-approval' AND p.version_number=12 AND a.activity_id='journey' AND JSON_SEARCH(p.diagram_json,'one','journey',NULL,'$.nodes[*].id') IS NOT NULL AND JSON_EXTRACT(a.definition_json,'$.subprocessRoutes') IS NULL
+      changes:
+        - sqlFile:
+            path: 2026-12-04-turmalina-software-development-v1.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+            stripComments: true
+      rollback:
+        - sql:
+            splitStatements: true
+            stripComments: true
+            sql: SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Preserve as construcoes e provas registradas.';

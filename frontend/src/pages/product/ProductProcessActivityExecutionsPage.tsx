@@ -1,3 +1,4 @@
+import TurmalinaSoftwareDevelopment from "./TurmalinaSoftwareDevelopment";
 import ProductProcessVersionContinuity from "./ProductProcessVersionContinuity";
 import {
   AlertTriangle,
@@ -372,6 +373,10 @@ export default function ProductProcessActivityExecutionsPage() {
           ) : null}
         </div>
       </header>
+
+      {data?.processCode === "pde-construction-approval" && automation.status.data?.id ? (
+        <TurmalinaSoftwareDevelopment productId={productId} runId={automation.status.data.id} />
+      ) : null}
 
       {learningCycleId &&
       (cycleContext.isError || data?.selectedProcessStatus === "RETIRED") ? (

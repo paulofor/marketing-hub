@@ -640,6 +640,48 @@ class LearningCycleValueFlowProjectionTest {
     verify(events, never()).saveAndFlush(any());
   }
 
+  /** A prova inicial preservada não torna Psique responsável pelas histórias ainda sem entrega. */
+  @ParameterizedTest
+  @CsvSource({"4,22,115,musa-consultor-pwa-v1", "87,56,195,independent-v2"})
+  void registeredSliceRoutesMissingValueToConstruction(
+      long productId, long cycleId, long experimentId, String version) {
+    var cycle = videoFixture(productId, cycleId, experimentId, version);
+    cycle.setStage("ADJUSTMENT");
+    var run = scopedRun(cycle, 103L, "WAITING_INPUT");
+    run.setCurrentActivityId("psiqueAdherent");
+    run.setReason(
+        com.marketinghub.product.valuedelivery.v1.service.ProductValueContract.INCOMPLETE_PRODUCT);
+    when(runs
+            .findFirstByProductIdAndProcessDefinitionIdAndChainDefinitionIdAndLearningCycleIdAndSourceReferenceOrderByIdDesc(
+                productId,
+                127L,
+                cycle.getChainDefinitionId(),
+                cycleId,
+                "experiment:" + experimentId))
+        .thenReturn(Optional.of(run));
+    var work =
+        new Work(
+            127L,
+            3,
+            "Construção",
+            "psiqueAdherent",
+            7,
+            "Cenário aderente",
+            "Psique",
+            "NOT_STARTED",
+            run.getReason(),
+            "/products/" + productId);
+    var flow = projection.resolve(cycle, work);
+    assertThat(flow.prototypeRegistered()).isTrue();
+    assertThat(flow.resolvingResponsible()).startsWith("Dédalo");
+    assertThat(flow.awaitingResponsible()).isEqualTo("Psique");
+    assertThat(flow.activeExecution()).isFalse();
+    assertThat(flow.decisionNeeded()).isFalse();
+    assertThat(flow.saleBlocker()).isEqualTo(run.getReason());
+    assertThat(flow.acceptance()).contains("cada história");
+    verify(events, never()).saveAndFlush(any());
+  }
+
   /**
    * O relógio de espera usa a entrega do pacote mais recente, sem manter a data da especificação
    * anterior.

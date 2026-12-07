@@ -14,6 +14,13 @@ Rode `node infra/testing/musa-consultor/browser.cjs`. O runner aceita somente
 e cria acessos pela interface. ADHERENT/RECOVERY/SAFETY em desktop/iPhone/Pixel
 são nove combinações; emulação Chromium não comprova Safari ou hardware físico.
 
+Para obter TAP com a matriz e as verificações de instalação e preferência, rode
+`node --test --test-reporter=tap infra/testing/musa-consultor/private-continuity.test.mjs`.
+O convite usa um evento simulado e a reabertura consulta o gateway real. O teste
+interrompe a rede do service worker para verificar o estado sem conexão e a
+ausência de repertório em cache. O sinal de checkout usa a rota interna e só
+comprova a simulação sem cobrança.
+
 `MUSA_CASES=DESKTOP_1440-SAFETY,...` limita a revalidação aos critérios falhos ou
 pendentes; os recibos individuais preservam os casos aprovados. Não repetir a matriz
 por quantidade mínima. Saídas padrão em artifacts/musa-private-20261113/browser,

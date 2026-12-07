@@ -105,5 +105,14 @@
       "resource": "contracts/operational-evidence/vega-operational-controls-v10.json",
       "sha256": "542343265b5c2d4d7e02634274ff91d4d72a8e8d33a79ef966d05d55f7a007c9"
     }
+  ],
+  "privateSoftwareBuilds": [
+    {
+      "productSlug": "metodo-musa-7-dias",
+      "specificationSha256": "88b3ca8009fd8ab34a0ef59343c733284477a2d4291ad1c4f3cc46e0c1198323",
+      "mode": "PROTOTYPE",
+      "resource": "contracts/operational-evidence/musa-private-software-v1.json",
+      "sha256": "cbd332243d4856f1151d5bdb8a90d0651474e47b3eb2289715851d76af37f1a0"
+    }
   ]
 }

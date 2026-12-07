@@ -129,6 +129,10 @@
     "artifacts/ametista-v1/catalogo.png",
     "artifacts/ametista-v1/verificacao.json",
     "backend/ads-service/target/argos-trends/acceptance.tap",
-    "backend/ads-service/target/partner-ecosystems/acceptance.tap"
+    "backend/ads-service/target/partner-ecosystems/acceptance.tap",
+    "artifacts/turmalina-4110/entrega.patch",
+    "artifacts/turmalina-4110/validacao.tap",
+    "artifacts/turmalina-4110/provas-locais.json",
+    "artifacts/turmalina-4110/manifesto.sha256"
   ]
 }

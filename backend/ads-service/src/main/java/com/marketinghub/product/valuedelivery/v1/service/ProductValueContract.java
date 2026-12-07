@@ -14,6 +14,8 @@ import java.util.Set;
 @lombok.extern.slf4j.Slf4j
 public final class ProductValueContract {
   public static final String VERSION = "TURMALINA_VALUE_DELIVERY_V1";
+  public static final String INCOMPLETE_PRODUCT =
+      "O recorte foi especificado; ainda falta entregar a proposta completa antes da comunicação.";
 
   /** Impede instanciar regras sem estado. */
   private ProductValueContract() {}
@@ -113,9 +115,7 @@ public final class ProductValueContract {
   /** Impede que recibos genéricos ou de outro contexto comprovem a experiência prometida. */
   public static void evidence(JsonNode baseline, JsonNode spec, JsonNode report, String version) {
     specification(baseline, spec);
-    require(
-        "PRODUCT".equals(spec.path("scope").asText()),
-        "O recorte foi especificado; ainda falta entregar a proposta completa antes da comunicação.");
+    require("PRODUCT".equals(spec.path("scope").asText()), INCOMPLETE_PRODUCT);
     JsonNode trace = report.path("valueDelivery");
     require(
         hash(spec).equals(trace.path("specificationSha256").asText()),

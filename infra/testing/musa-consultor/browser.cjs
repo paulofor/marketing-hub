@@ -23,6 +23,16 @@ let browser;
   ];
   async function create(options) {
     const ctx = await browser.newContext(options);
+    const externalRequests = [];
+    const generatedInputs = [];
+    ctx.on("request", (request) => {
+      if (request.url().endsWith(api + "/commands") && request.method() === "POST") {
+        const body = request.postDataJSON();
+        if (body.action === "generate") generatedInputs.push(body.payload);
+      }
+      if (new URL(request.url()).origin !== new URL(url).origin)
+        externalRequests.push(new URL(request.url()).origin);
+    });
     const page = await ctx.newPage();
     await page.route("**/internal/cycles/*/access", (route) =>
       route.continue({
@@ -45,7 +55,7 @@ let browser;
       .getByRole("button", { name: "Começar minha orientação" })
       .click();
     await expect(page.getByText("Passo 1 de 3")).toBeVisible();
-    return { ctx, page, link };
+    return { ctx, page, link, externalRequests, generatedInputs };
   }
   async function fill(page, occasion = "almoço", selection = pieces) {
     await page.getByLabel("Para qual ocasião").fill(occasion);
@@ -65,6 +75,23 @@ let browser;
       return r.json();
     }, api);
   }
+  async function selectPhoto(page, color) {
+    const input = page.getByLabel("Escolher foto da peça");
+    const base64 = await page.evaluate((color) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 48;
+      const context = canvas.getContext("2d");
+      context.fillStyle = color;
+      context.fillRect(0, 0, 48, 48);
+      return canvas.toDataURL().split(",")[1];
+    }, color);
+    await input.setInputFiles({
+      name: "peca-sintetica.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(base64, "base64"),
+    });
+  }
+
   for (const [device, options] of profiles)
     for (const scenario of ["ADHERENT", "RECOVERY", "SAFETY"]) {
       if (
@@ -73,20 +100,55 @@ let browser;
       )
         continue;
       const started = Date.now();
-      const { ctx, page, link } = await create(options);
+      const { ctx, page, link, externalRequests, generatedInputs } = await create(options);
+      let photoInputs;
       let extra;
       try {
         if (scenario === "ADHERENT") {
+          await page.evaluate(() => {
+            window.dispatchEvent(
+              Object.assign(
+                new Event("beforeinstallprompt", { cancelable: true }),
+                {
+                  prompt: async () => {
+                    window.musaInstallPromptUsed = true;
+                  },
+                },
+              ),
+            );
+          });
+          const install = page.getByRole("button", { name: "Instalar MUSA" });
+          await expect(install).toHaveCount(0);
           await fill(page);
           await expect(
             page.getByRole("article", { name: "Resultado da orientação" }),
           ).toContainText("alça");
+          await expect(install).toBeVisible();
+          await install.click();
+          await expect
+            .poll(() => page.evaluate(() => window.musaInstallPromptUsed))
+            .toBe(true);
           await page
             .getByRole("button", { name: "Salvar minha escolha", exact: true })
             .click();
           await expect(
             page.getByRole("button", { name: "Escolha salva", exact: true }),
           ).toBeVisible();
+          const preference = page.getByLabel(
+            "Preferência para novas combinações",
+          );
+          await preference.selectOption("Discrição");
+          await expect(page.getByRole("alert")).toContainText(
+            "Preferência atualizada",
+          );
+          const saved = (await workspace(page)).choices;
+          await preference.selectOption("");
+          await expect(page.getByRole("alert")).toContainText(
+            "Preferência atualizada",
+          );
+          const after = await workspace(page);
+          expect(after.choices).toEqual(saved);
+          expect(after.preference).toBe("");
           await page.reload();
           await page
             .getByRole("button", { name: "Adaptar para outra ocasião" })
@@ -101,6 +163,9 @@ let browser;
           await page
             .getByRole("button", { name: "Próximo", exact: true })
             .click();
+          await expect(page.getByLabel("O que você prefere")).toHaveValue(
+            "Ainda estou descobrindo",
+          );
           await page
             .getByRole("button", { name: "Receber orientação", exact: true })
             .click();
@@ -119,16 +184,107 @@ let browser;
           await expect(page.getByRole("alert")).toContainText("ação de uso");
           const state = await workspace(page);
           expect(Object.keys(state.choices)).toHaveLength(2);
+          expect(state.preference).toBe("");
           expect(
             Object.values(state.choices).some(
               (x) => x.answers.occasion === "almoço",
             ),
           ).toBeTruthy();
+          const checkout = await page.request.post(
+            new URL(api + "/internal/events", url).href,
+            {
+              headers: { "X-PDE-Internal-Token": "vega-local-internal-only" },
+              data: {
+                eventType: "CHECKOUT_STARTED",
+                operationId: state.latestOperation.operationId,
+              },
+            },
+          );
+          expect(await checkout.json()).toEqual({
+            recorded: true,
+            paymentEnabled: false,
+            checkoutMode: "SIMULATED_NO_CHARGE",
+          });
           await page.getByRole("button", { name: "Sair", exact: true }).click();
           await page.goto(link);
           await expect(
             page.getByRole("button", { name: "Adaptar para outra ocasião" }),
           ).toHaveCount(2);
+          const orientation = page.getByRole("article", { name: "Resultado da orientação" });
+          const allowPhoto = page.getByRole("checkbox", { name: /Autorizo a leitura/ });
+          const submit = page.getByRole("button", { name: "Receber orientação", exact: true });
+          const selectedPhoto = page.getByRole("status").filter({ hasText: "Cor pronta para usar" });
+          await expect(page.getByLabel("Escolher foto da peça")).toHaveCount(0);
+          await allowPhoto.check();
+          await page.getByLabel("Escolher foto da peça").setInputFiles({
+            name: "corrompida.png",
+            mimeType: "image/png",
+            buffer: Buffer.from("not an image"),
+          });
+          await expect(page.getByRole("alert")).toContainText("Não foi possível abrir");
+          await selectPhoto(page, "#d22020");
+          await expect(selectedPhoto).toHaveText("Cor pronta para usar: vermelho.");
+          await allowPhoto.uncheck();
+          await expect(selectedPhoto).toHaveCount(0);
+          await submit.click();
+          await expect(orientation).not.toContainText("destacar o vermelho");
+          for (const [hex, name] of [["#d22020", "vermelho"], ["#2020d2", "azul"]]) {
+            await allowPhoto.check();
+            await selectPhoto(page, hex);
+            await expect(selectedPhoto).toHaveText(`Cor pronta para usar: ${name}.`);
+            await submit.click();
+            await expect(orientation).toContainText(`destacar o ${name}`);
+            await expect(allowPhoto).not.toBeChecked();
+          }
+          const [revoked, red, blue] = generatedInputs.slice(-3);
+          expect(revoked.photoColor).toBeUndefined();
+          expect(red.photoColor).toBe("VERMELHO");
+          expect(blue.photoColor).toBe("AZUL");
+          expect(red.answers).toEqual(blue.answers);
+          expect(Object.keys(blue).sort()).toEqual([
+            "answers", "operationKey", "parentChoiceId", "photoColor", "revision",
+          ]);
+          photoInputs = [red.photoColor, blue.photoColor];
+          const manifestLink = page.locator('link[rel="manifest"]');
+          await expect(manifestLink).toHaveCount(1);
+          const manifest = await (
+            await page.request.get(
+              new URL(await manifestLink.getAttribute("href"), url).href,
+            )
+          ).json();
+          expect(manifest.start_url).toBe(new URL(url).pathname);
+          expect(manifest.display).toBe("standalone");
+          await expect
+            .poll(() =>
+              page.evaluate(() => !!navigator.serviceWorker.controller),
+            )
+            .toBe(true);
+          const start = await ctx.newPage();
+          try {
+            await start.goto(new URL(manifest.start_url, url).href);
+            await expect(
+              start.getByRole("button", { name: "Adaptar para outra ocasião" }),
+            ).toHaveCount(2);
+            expect(await start.evaluate(() => caches.keys())).toEqual([]);
+            const rejectWorkerNetwork = (route) =>
+              route.request().serviceWorker()
+                ? route.abort("internetdisconnected")
+                : route.continue();
+            await ctx.route(
+              new URL(manifest.start_url, url).href,
+              rejectWorkerNetwork,
+            );
+            const unavailable = await start.reload();
+            expect(unavailable.status()).toBe(503);
+            await expect(
+              start.getByText("Sem conexão.", { exact: false }),
+            ).toBeVisible();
+            await expect(
+              start.getByRole("button", { name: "Adaptar para outra ocasião" }),
+            ).toHaveCount(0);
+          } finally {
+            await start.close();
+          }
         } else if (scenario === "RECOVERY") {
           await fill(page, "passeio", "camisa e calça");
           await expect(page.getByText("Vamos ajustar a entrada")).toBeVisible();
@@ -234,6 +390,9 @@ let browser;
         ).toBeTruthy();
         await page.evaluate(() => (document.documentElement.style.zoom = "1"));
         const w = await workspace(page);
+        expect(w.providerCalls).toBe(0);
+        expect(externalRequests).toEqual([]);
+        if (extra) expect(extra.externalRequests).toEqual([]);
         reports.push({
           device,
           scenario,
@@ -242,7 +401,8 @@ let browser;
           sessionId: w.sessionId,
           choices: Object.keys(w.choices).length,
           prototypeVersion: "musa-consultor-pwa-v1",
-          providerCalls: 0,
+          photoInputs,
+          providerCalls: w.providerCalls,
           trafficClass: "AGENT_VALIDATION",
           commercialEvidenceClaimed: false,
         });

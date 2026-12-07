@@ -55,7 +55,8 @@ public class CustomerBpmTaskConsumer {
           new BpmContract("pde-construction-approval", "humanExperienceReview"),
           new BpmContract("pde-construction-approval", "psiqueAdherent"),
           new BpmContract("pde-construction-approval", "psiqueRecovery"),
-          new BpmContract("pde-construction-approval", "psiqueSafety"));
+          new BpmContract("pde-construction-approval", "psiqueSafety"),
+          new BpmContract("pde-review-evidence-v1", "psiqueAdherent"));
   private final RestClient backend;
   private final ObjectMapper json;
   private final String codex;
@@ -338,7 +339,8 @@ public class CustomerBpmTaskConsumer {
             "opala-commercial-preparation-v1",
             "quartzo-commercial-preparation-v1",
             "safira-commercial-preparation-v1",
-            "pde-construction-approval")
+            "pde-construction-approval",
+            "pde-review-evidence-v1")
         .contains(processCode);
   }
 
@@ -489,6 +491,7 @@ public class CustomerBpmTaskConsumer {
     Path workDirectory = outbox.scenarioDirectory(taskId(task));
     try {
       String scenarioCode = scenarioCode(activityId(task));
+      ReviewEvidenceScenarioInput.prepare(json, task, scenarioCode, workDirectory);
       PdeAgentValidationHarnessRunner.HarnessExecution execution =
           pdeAgentValidationHarnessRunner.run(task, "SCENARIO", scenarioCode, workDirectory);
       KitCustomerSurfaceProof.validate(
@@ -1278,15 +1281,19 @@ public class CustomerBpmTaskConsumer {
     String sourceReference = value == null ? "" : value.toString();
     if (!Set.of("psiqueAdherent", "psiqueRecovery", "psiqueSafety").contains(activityId(task)))
       return false;
-    if (!"pde-construction-approval".equals(task.get("processCode")))
+    boolean supplement =
+        "pde-review-evidence-v1".equals(task.get("processCode"))
+            && "psiqueAdherent".equals(activityId(task));
+    if (!supplement && !"pde-construction-approval".equals(task.get("processCode")))
       throw new IllegalArgumentException("Cenário de Psique fora do processo multiagente.");
-    if (sourceReference.matches("product:[1-9][0-9]*@agent-validation-v1")) return true;
+    if (!supplement && sourceReference.matches("product:[1-9][0-9]*@agent-validation-v1"))
+      return true;
     JsonNode target = new ObjectMapper().valueToTree(task.get("taskTarget"));
     JsonNode lineage = target.path("pdeContext").path("lineage");
     long experimentId = target.path("experimentId").asLong();
     long productId = target.path("productId").asLong();
     if (task.get("processVersion") instanceof Number version
-        && version.intValue() >= 7
+        && (supplement ? version.intValue() == 1 : version.intValue() >= 7)
         && experimentId > 0
         && productId > 0
         && sourceReference.equals("experiment:" + experimentId)
@@ -1860,7 +1867,6 @@ public class CustomerBpmTaskConsumer {
     return List.copyOf(links);
   }
 
-  /** Preserva o contexto acessado e comprova que Psique não realizou efeito externo. */
   /** Vincula as avaliações por captura à especialidade realmente exercitada pelo harness. */
   private String evidence(
       Map<String, Object> task,
@@ -1878,6 +1884,18 @@ public class CustomerBpmTaskConsumer {
     }
     if (task.get("visualCapture") != null) evidence.put("visualCapture", task.get("visualCapture"));
     var scope = json.valueToTree(task.get("agentScenarioExecution"));
+    if ("pde-review-evidence-v1".equals(processCode(task))
+        && scope.path("scenarios").size() == 1
+        && "ADHERENT"
+            .equals(
+                json.valueToTree(task)
+                    .at("/taskTarget/pdeContext/reviewEvidenceWork/repeatAcceptedScenario")
+                    .asText())) {
+      var observation = json.createObjectNode();
+      for (String field : List.of("productId", "prototypeVersion", "sourceReference", "scenarios"))
+        observation.set(field, scope.path(field));
+      evidence.put("reviewScenario", observation);
+    }
     if (KitPremiumVisualReview.VERSION.equals(scope.path("visualReviewContract").asText())
         && scope.path("scenarios").size() == 1) {
       var scenario = scope.path("scenarios").get(0);

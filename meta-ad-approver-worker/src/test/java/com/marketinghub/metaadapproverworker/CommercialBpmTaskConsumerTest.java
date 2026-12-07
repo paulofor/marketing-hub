@@ -53,6 +53,35 @@ class CommercialBpmTaskConsumerTest {
 
   private final ObjectMapper json = new ObjectMapper();
 
+  /** Exige que a nova revisão independente consuma o complemento integral e cite sua identidade. */
+  @Test
+  void reviewsOnlyTheExactSupplementReturnedByTheProcess() throws Exception {
+    var result = integrityResult(4);
+    var task = new java.util.HashMap<String, Object>(integrityTask(4));
+    var target =
+        new java.util.HashMap<String, Object>(
+            json.convertValue(
+                task.get("taskTarget"),
+                new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}));
+    var hash = "b".repeat(64);
+    target.put(
+        "pdeContext",
+        Map.of(
+            "reviewEvidenceSupplement",
+            Map.of(
+                "reportSha256",
+                hash,
+                "receipts",
+                java.util.List.of(Map.of("scope", "collectControls")))));
+    task.put("taskTarget", target);
+    assertThatThrownBy(() -> CommercialBpmTaskConsumer.validateAgentValidation(result, task))
+        .hasMessageContaining("complemento exato");
+    ((com.fasterxml.jackson.databind.node.ArrayNode) result.path("evidence"))
+        .add("PDE_REVIEW_EVIDENCE:" + hash);
+    CommercialBpmTaskConsumer.validateAgentValidation(result, task);
+    CommercialBpmTaskConsumer.validateAgentValidation(integrityResult(4), integrityTask(4));
+  }
+
   /** Síntese curta acompanha parecer novo; replay antigo continua válido sem nova chamada paga. */
   @Test
   void boundsHumanSummaryAndPreservesLegacyReplay() {

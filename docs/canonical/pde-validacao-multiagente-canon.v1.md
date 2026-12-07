@@ -676,3 +676,9 @@ um cenário ou especialidade preservam aquele escopo. O complemento é vinculado
 à execução original sem reescrever seu parecer, repetir provas compatíveis ou
 autorizar efeitos comerciais. A retomada da revisão independente depende da
 prova executada correspondente. [Caso e regressão](../homologacao/capella-review-evidence-4109.md).
+
+## Devolução por falta de prova na revisão independente
+
+No Processo 3, um parecer de Têmis com `EVIDENCE_SUPPLEMENT` abre o complemento condicional `pde-review-evidence-v1`. O BPM conserva a revisão original, reutiliza as delegações pendentes e conduz a reserva dos critérios faltantes no mesmo produto, ciclo, experimento e versão. Dédalo confronta controles executados com a matriz técnica. Psique recebe a especialidade, o pacote e o briefing sintético correspondente para inspecionar as superfícies originais. Nos produtos com cenário aderente homologado, a inspeção geral pode usar as capturas desse cenário.
+
+O processo confere os vínculos, os artefatos e o orçamento vigente antes de entregar a próxima tarefa. Uma revisão repetida do mesmo critério deve aguardar uma prova diferente. Uma avaliação negativa documentada também é evidência e exige tratamento do defeito. Ao completar a cobertura, o backend entrega o conjunto identificado por hash a uma nova revisão independente de Têmis. Somente o parecer aceito da candidata atual permite o cálculo do gate. O painel acompanha cada tarefa e conserva o motivo, o responsável, os resultados e a origem dos custos. [Homologação do ciclo de provas](../homologacao/capella-ciclo-evidencias-4138.md)

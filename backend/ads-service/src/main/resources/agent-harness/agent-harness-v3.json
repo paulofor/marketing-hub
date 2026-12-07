@@ -2347,6 +2347,13 @@
           "description": "Distingue risco, defeito observado e lacuna de prova. Exige escopo, critério, motivo e condição de aceite para encaminhamento pelo backend."
         },
         {
+          "artifactType": "PROMPT",
+          "name": "Retorno de provas à revisão independente",
+          "version": "bpm-v1",
+          "path": "meta-ad-approver-worker/src/main/resources/prompts/bpm/pde-review-evidence-return-v1.md",
+          "description": "Reconcilia o complemento rastreado com as lacunas da mesma revisão e exige a referência ao conjunto efetivamente avaliado."
+        },
+        {
           "artifactType": "OUTPUT_SCHEMA",
           "name": "Parecer PDE com lacunas de prova rastreáveis",
           "version": "bpm-v5",

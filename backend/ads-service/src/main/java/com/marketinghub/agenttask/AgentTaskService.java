@@ -164,6 +164,9 @@ public class AgentTaskService {
           .ProcessVersionContinuityLookup
       versionContinuity;
 
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private PdeReviewEvidenceProofs reviewProofs;
+
   private final AgentTaskTargetContextProvider taskTargetContextProvider;
 
   @Autowired(required = false)
@@ -710,6 +713,27 @@ public class AgentTaskService {
     if (sourceReference == null) {
       throw new IllegalArgumentException("Delegação operacional exige referência de origem.");
     }
+    // Uma delegação legada absorvida pelo ciclo mantém a identidade durante qualquer replay do
+    // parecer.
+    if (sourceReference.matches("pde-review-evidence:[1-9][0-9]{0,17}")
+        && request.exceptional()
+        && "meta-ad-approver".equals(request.requestedByAgentKey())) {
+      var bound =
+          repository
+              .reviewChildren(
+                  Long.valueOf(sourceReference.substring(sourceReference.indexOf(':') + 1)),
+                  sourceReference)
+              .stream()
+              .filter(
+                  t ->
+                      t.getReviewEvidenceInputJson() != null
+                          && !"CANCELLED".equals(t.getStatus())
+                          && t.getRequestedByAgent() != null
+                          && "meta-ad-approver".equals(t.getRequestedByAgent().getAgentKey())
+                          && request.assignedAgentKey().equals(t.getAssignedAgent().getAgentKey()))
+              .findFirst();
+      if (bound.isPresent()) return response(bound.get());
+    }
     Long requestedProcessId = request.processDefinitionId();
     String requestedActivityId = trimToNull(request.processActivityId());
     return repository.findBySourceReferenceOrderByCreatedAtAscIdAsc(sourceReference).stream()
@@ -903,6 +927,15 @@ public class AgentTaskService {
   public List<AgentTaskResponse> activeTasks(String sourceReference) {
     var statuses = List.of("IN_PROGRESS", "BLOCKED", "PENDING");
     String reference = trimToNull(sourceReference);
+    if (reference != null && reference.matches("pde-review-evidence:[1-9][0-9]{0,17}")) {
+      var linked =
+          repository.reviewChildren(
+              Long.valueOf(reference.substring(reference.indexOf(':') + 1)), reference);
+      return linked.stream()
+          .sorted(java.util.Comparator.comparing(AgentTask::getId).reversed())
+          .map(this::response)
+          .toList();
+    }
     var tasks =
         reference == null
             ? repository.findByStatusInOrderByUpdatedAtDescIdDesc(statuses)
@@ -1664,6 +1697,14 @@ public class AgentTaskService {
         && !"pde-construction-approval".equals(definition.getProcessCode()))
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Captura complementar exige o processo de construção do PDE.");
+    if (reviewProofs != null
+        && "commercialIntegrityReview".equals(request.processActivityId())
+        && "pde-construction-approval".equals(definition.getProcessCode())
+        && reviewProofs.waitingForPriorProof(
+            definition.getId(), request.sourceReference(), taskTargetContextProvider))
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT,
+          "O BPM está reunindo as provas da candidata para a nova revisão de Têmis.");
     if (!"PUBLISHED".equals(definition.getStatus())
         && !("RETIRED".equals(definition.getStatus())
             && pinsExistingExecution(request.sourceReference(), definition.getId()))) {
@@ -3055,9 +3096,13 @@ public class AgentTaskService {
   /** Entrega o alvo necessário e revalida o contexto antes de expor uma recuperação de Atena. */
   private AgentTaskPendingResponse pendingResponse(AgentTask task, boolean targetOnly) {
     BusinessProcessDefinition process = task.getProcessDefinition();
+    boolean complement = reviewProofs != null && reviewProofs.supports(task);
+    JsonNode work =
+        complement ? reviewProofs.read(task.getReviewEvidenceInputJson()) : objectMapper.nullNode();
+    String source = complement ? work.path("sourceReference").asText() : task.getSourceReference();
     AgentTaskTargetResponse taskTarget =
         taskTargetContextProvider
-            .resolve(task.getSourceReference(), process.getProcessCode())
+            .resolve(source, complement ? "pde-construction-approval" : process.getProcessCode())
             .orElse(null);
     if (targetOnly && apolloAudiovisualTaskTargetProjector != null) {
       taskTarget = apolloAudiovisualTaskTargetProjector.project(task, taskTarget);
@@ -3065,7 +3110,27 @@ public class AgentTaskService {
     if (!targetOnly && creativeFinalVideoEvidence != null)
       taskTarget = creativeFinalVideoEvidence.project(task, taskTarget);
     if (bigIdeaContext != null) taskTarget = bigIdeaContext.project(task, taskTarget);
-    String processContextJson = targetOnly ? null : processContext(task);
+    if (complement) {
+      if (taskTarget == null
+          || taskTarget.productId() == null
+          || taskTarget.productId() != work.path("productId").asLong(-1)
+          || !work.path("prototypeVersion").asText().equals(taskTarget.experienceVersion())
+          || taskTarget.pdeContext() == null
+          || taskTarget.pdeContext().at("/lineage/learningCycleId").asLong(-1)
+              != work.path("cycleId").asLong())
+        throw new IllegalArgumentException(
+            "A candidata do complemento diverge da execução que solicitou a prova.");
+      taskTarget = taskTarget.withEvidence("reviewEvidenceWork", work);
+    } else if (reviewProofs != null && taskTarget != null) {
+      var supplement = reviewProofs.before(task);
+      if (supplement.isPresent()
+          && Objects.equals(taskTarget.productId(), supplement.get().path("productId").asLong())
+          && Objects.equals(
+              taskTarget.experienceVersion(), supplement.get().path("prototypeVersion").asText()))
+        taskTarget = taskTarget.withEvidence("reviewEvidenceSupplement", supplement.get());
+    }
+    String processContextJson =
+        complement ? work.toString() : targetOnly ? null : processContext(task);
     if (AtenaPreservedStrategyRecovery.supports(task) && retryCallbackPayloadAvailable(task))
       AtenaPreservedStrategyRecovery.requireCurrentContext(
           task, taskTarget, processContextJson, objectMapper);
@@ -3078,7 +3143,7 @@ public class AgentTaskService {
         task.getProcessActivityName(),
         task.getTitle(),
         task.getDescription(),
-        task.getSourceReference(),
+        source,
         task.getReceivedAt(),
         executionResource(task),
         taskTarget,
@@ -3594,6 +3659,7 @@ public class AgentTaskService {
     clearBlockerGuidance(task);
     AgentTaskCompletionHook.CompletionDisposition disposition;
     try {
+      if (reviewProofs != null) reviewProofs.validateReview(task);
       disposition = applyCompletionHooks(task, request);
     } catch (AgentTaskResultRejectedException ex) {
       log.warn(
@@ -3850,12 +3916,28 @@ public class AgentTaskService {
     ensurePreModelFailureAudit(task, request.resultJson(), request.modelUsages());
     var guidance = request.blockerGuidance();
     if (guidance != null && "MISSING_EVIDENCE".equals(guidance.category())) {
-      guidance =
-          PdeReviewEvidenceDelegation.route(
-              task,
-              readOptionalJson(request.resultJson(), "resultado", task.getId()),
-              guidance,
-              this::createOperationalDelegationIfAbsent);
+      var output = readOptionalJson(request.resultJson(), "resultado", task.getId());
+      if (reviewProofs != null
+          && reviewProofs.declaredRoute(task).isPresent()
+          && output != null
+          && "BLOCKED".equals(output.path("decision").asText())
+          && "EVIDENCE_SUPPLEMENT".equals(output.path("remediationKind").asText())
+          && !output.path("evidenceGaps").isEmpty()) {
+        guidance =
+            new AgentTaskBlockerGuidanceRequest(
+                "MISSING_EVIDENCE",
+                "O BPM encaminhará os critérios pendentes de "
+                    + output.path("prototypeVersion").asText()
+                    + " aos agentes e devolverá as provas a Têmis.",
+                List.of(
+                    new AgentTaskHelpLinkRequest(
+                        "Acompanhar complemento da revisão #" + task.getId(),
+                        "/agent-tasks?sourceReference=pde-review-evidence%3A" + task.getId())));
+      } else {
+        guidance =
+            PdeReviewEvidenceDelegation.route(
+                task, output, guidance, this::createOperationalDelegationIfAbsent);
+      }
     }
     applyBlockerGuidance(task, guidance, request.error(), request.resultJson());
     requireTerminalExecutionAudit(task, false);
@@ -3907,6 +3989,30 @@ public class AgentTaskService {
     if (technical.isEmpty()) return Optional.empty();
     var technicalTask = technical.orElseThrow();
     if (technicalTask.getId() >= review.getId()) return Optional.empty();
+    var recovered = legacyEvidenceReport(review, result, technicalTask, tasks);
+    if (recovered == null) return Optional.empty();
+    var guidance =
+        new AgentTaskBlockerGuidanceRequest(
+            "MISSING_EVIDENCE",
+            "Têmis precisa das provas complementares da mesma candidata antes de revisar novamente.",
+            defaultHelpLinks(review));
+    var routed =
+        PdeReviewEvidenceDelegation.route(
+            review, recovered, guidance, this::createOperationalDelegationIfAbsent);
+    return routed == guidance ? Optional.empty() : Optional.of(routed.recommendedAction());
+  }
+
+  /**
+   * Reconstitui apenas o contrato legado identificado, usando os pareceres aceitos da mesma matriz.
+   */
+  JsonNode legacyEvidenceReport(
+      AgentTask review, JsonNode result, AgentTask technicalTask, List<AgentTask> tasks) {
+    if (!"TECHNICAL_FAILURE".equals(review.getBlockerCategory())
+        || review.getExecutionError() == null
+        || !review
+            .getExecutionError()
+            .endsWith("Resposta de Têmis reprovada pelo contrato funcional.")) return null;
+    String version = result.path("prototypeVersion").asText();
     var technicalResult =
         readOptionalJson(technicalTask.getResultJson(), "homologação", technicalTask.getId());
     var specialties =
@@ -3923,18 +4029,7 @@ public class AgentTaskService {
             .map(task -> reviewedKitSpecialty(task, version))
             .flatMap(Optional::stream)
             .collect(java.util.stream.Collectors.toSet());
-    var recovered =
-        PdeReviewEvidenceDelegation.recoverLegacyKitReport(result, technicalResult, specialties);
-    if (recovered == null) return Optional.empty();
-    var guidance =
-        new AgentTaskBlockerGuidanceRequest(
-            "MISSING_EVIDENCE",
-            "Têmis precisa das provas complementares da mesma candidata antes de revisar novamente.",
-            defaultHelpLinks(review));
-    var routed =
-        PdeReviewEvidenceDelegation.route(
-            review, recovered, guidance, this::createOperationalDelegationIfAbsent);
-    return routed == guidance ? Optional.empty() : Optional.of(routed.recommendedAction());
+    return PdeReviewEvidenceDelegation.recoverLegacyKitReport(result, technicalResult, specialties);
   }
 
   /** Lê o escopo executado no prompt congelado dos pareceres anteriores ao vínculo explícito. */

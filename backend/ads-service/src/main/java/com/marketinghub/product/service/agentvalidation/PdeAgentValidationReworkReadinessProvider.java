@@ -64,6 +64,9 @@ public class PdeAgentValidationReworkReadinessProvider
   @org.springframework.beans.factory.annotation.Autowired(required = false)
   private PdeOperationalControlEvidence operationalEvidence;
 
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private com.marketinghub.agenttask.PdeReviewEvidenceProofs reviewProofs;
+
   /** Configura a ordem do grafo, as tentativas auditadas e o leitor dos contratos. */
   public PdeAgentValidationReworkReadinessProvider(
       ProductProcessActivityPredecessorService predecessors,
@@ -97,6 +100,19 @@ public class PdeAgentValidationReworkReadinessProvider
     }
     List<PdeValidationTaskSnapshot> history = processHistory(sourceReference);
     String expectedVersion = expectedPrototypeVersion(product, sourceReference);
+    if (reviewProofs != null
+        && "commercialIntegrityReview".equals(activityDefinition.getActivityId())
+        && latestCurrentProcessTask(history, process, "commercialIntegrityReview")
+            .filter(
+                t ->
+                    "BLOCKED".equals(t.status())
+                        && t.resultJson() != null
+                        && expectedVersion != null
+                        && !belongsToAnotherVersion(t, expectedVersion)
+                        && reviewProofs.pending(t.id(), t.resultJson(), sourceReference))
+            .isPresent())
+      return blocked(
+          "Dédalo e Psique estão complementando as provas da revisão. O BPM libera Têmis após a entrega dos critérios.");
     Optional<PdeValidationTaskSnapshot> rejection =
         unresolvedFunctionalRejection(history, expectedVersion, product, sourceReference);
     if (CORRECTION_ACTIVITY.equals(activityDefinition.getActivityId())) {
@@ -136,6 +152,16 @@ public class PdeAgentValidationReworkReadinessProvider
     return ready(
         activityLabel(requiredActivity)
             + " aprovou a mesma versão; esta atividade pode ser executada.");
+  }
+
+  /** Reconhece uma recusa de outra versão para que ela não segure a candidata vigente. */
+  private boolean belongsToAnotherVersion(PdeValidationTaskSnapshot task, String version) {
+    try {
+      return !version.equals(json.readTree(task.resultJson()).path("prototypeVersion").asText());
+    } catch (java.io.IOException ex) {
+      log.warn("Parecer persistido inválido taskId={}", task.id(), ex);
+      return false;
+    }
   }
 
   /**
@@ -410,6 +436,16 @@ public class PdeAgentValidationReworkReadinessProvider
    */
   private boolean freshReviewEvidence(
       PdeValidationTaskSnapshot rejected, Product product, String version, String reference) {
+    if (reviewProofs != null
+        && product != null
+        && "commercialIntegrityReview".equals(rejected.processActivityId())
+        && reviewProofs
+            .assemble(rejected.id(), rejected.resultJson(), reference)
+            .filter(
+                r ->
+                    r.path("productId").asLong() == product.getId()
+                        && java.util.Objects.equals(version, r.path("prototypeVersion").asText()))
+            .isPresent()) return true;
     if (operationalEvidence == null
         || product == null
         || version == null

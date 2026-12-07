@@ -114,6 +114,13 @@ public class PdeConstructionBpmTaskConsumer {
               "turmalina-development-v1",
               "READY"),
           new BpmContract(
+              "pde-review-evidence-v1",
+              "collectControls",
+              null,
+              null,
+              "pde-controls-v1",
+              "OBSERVED"),
+          new BpmContract(
               "pde-tasting-proof-of-value",
               "materialization",
               "prompts/pde-tasting/v1/materialization.md",
@@ -174,6 +181,10 @@ public class PdeConstructionBpmTaskConsumer {
         BpmExecution execution = null;
         try {
           BpmContract contract = contractFor(task);
+          if (ReviewControlProof.supports(task)) {
+            enqueue(task, "result", ReviewControlProof.collect(task, json));
+            return;
+          }
           PreservedCallback callback = preservedCallback(json, task, contract);
           if (callback != null) {
             replay(task, contract, callback);

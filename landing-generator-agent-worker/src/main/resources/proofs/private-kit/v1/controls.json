@@ -1,0 +1,83 @@
+{
+  "origin": "LOCAL_MYSQL57_CHROMIUM_SYNTHETIC",
+  "contractVersion": "PRIVATE_KIT_TESTED_CONTROLS_V1",
+  "status": "PASS",
+  "observedAt": "2026-12-07T13:39:44.803Z",
+  "checks": [
+    "Fila exige identidade do compositor.",
+    "Produto, ciclo e versão incompatíveis recusados.",
+    "Emissão idempotente mantém acesso e recusa conteúdo divergente.",
+    "Bloqueio tem causa explícita ou desconhecida, orientação na própria experiência e reabertura sem pacote, evento de valor ou troca silenciosa da fixture.",
+    "Validação, consentimento e contatos fictícios precedem reserva ou efeito.",
+    "Concorrência mantém no máximo duas composições por fixture.",
+    "Claims e falhas idempotentes; callback inválido não conclui a etapa nem renova quota.",
+    "Reutilização preserva hash; dez transferências; eventos sem duplicação e revogação bloqueia acesso.",
+    "Auditoria sem credenciais e eventos técnicos inelegíveis como venda."
+  ],
+  "observations": {
+    "parallelReservations": {
+      "requested": 4,
+      "accepted": 2,
+      "refused": 2,
+      "queued": 2
+    },
+    "replaySameSession": true,
+    "replaySamePackage": true,
+    "replayedEventsStored": 1,
+    "inventoryFiles": 36,
+    "restoredPackageSha256": "2afdb518c3f447b714eacdc05967ca8b87e9dab03060ed71a54db5f53137171a",
+    "transfersBefore": 0,
+    "transfersAfter": 10,
+    "expiredAccessHttp": 401,
+    "revokedAccessHttp": 401
+  },
+  "providerCalls": 0,
+  "externalEffects": 0,
+  "sourceFiles": {
+    "backend/ads-service/src/main/java/com/marketinghub/pde/kit/privateprototype/v1/service/KitPrivateService.java": "890e872c346910a19bf058c06ea1e6048090515c6ca6230ad04f86ea968d0dc0",
+    "backend/ads-service/src/main/java/com/marketinghub/pde/kit/privateprototype/v1/service/KitPrivatePresentation.java": "7662e17bd7235ee9aadf14bd58ad5ebf2bf25bcd7cd3dbf4571da8d5e9ca4820",
+    "backend/ads-service/src/main/java/com/marketinghub/pde/kit/privateprototype/v1/service/KitPrivateArtifactStorage.java": "f634cdb732a042f4147deae67dcee72bee8770d91880fc1436a69fa7aa758e3f",
+    "backend/ads-service/src/main/java/com/marketinghub/pde/kit/privateprototype/v1/service/KitArtifactContract.java": "b3fe8e92c3de4d98953f344de70a3829ecbdb5812e2cae2a91be261defeff677",
+    "backend/ads-service/src/main/resources/private-kit-v1/prototype.html": "8215a438d763c51ee70464824f72f61eed09ae4baba1dd2d6f243f94477babd3",
+    "backend/ads-service/src/main/resources/private-kit-v1/prototype.js": "616163d84bc24c21c0a961159d583e95869fe565a9fde5b47e2b57d9af5f82b6",
+    "backend/ads-service/src/main/resources/private-kit-v1/prototype.css": "47386355c90e688a2847e3a9fd5f8a042abb84520c8745d4156298c73dca1d44",
+    "infra/testing/private-kit/controls.mjs": "61e101d731dd9b45e4afd450e1ca809c3748b8ae5766df97f222ed6c59c2439d",
+    "customer-agent-worker/src/main/resources/browser/private-kit-harness.mjs": "f7b6d9c292c34f7acf1790a2cbd8d8f8aa1e2a099822aed09f3876575395a533"
+  },
+  "sourceFingerprint": "8504d9c2d913df1baa05f35071118461724101856c182188e4009e2c560037e3",
+  "recovery": [
+    {
+      "device": "DESKTOP_1440",
+      "observation": {
+        "before": "READY",
+        "after": "READY",
+        "message": "Seu kit está pronto. Copie a legenda ou baixe os arquivos.",
+        "transfers": 1,
+        "savedSha256": "0bcfdfb62c1eb9b64d29f43c0466256f4550f5216712172c2b76fba36ce00cdd",
+        "saveConfirmation": "Kit recebido. Guarde seus arquivos para usar quando quiser."
+      }
+    },
+    {
+      "device": "IPHONE_15_PRO",
+      "observation": {
+        "before": "READY",
+        "after": "READY",
+        "message": "Seu kit está pronto. Copie a legenda ou baixe os arquivos.",
+        "transfers": 1,
+        "savedSha256": "0bcfdfb62c1eb9b64d29f43c0466256f4550f5216712172c2b76fba36ce00cdd",
+        "saveConfirmation": "Kit recebido. Guarde seus arquivos para usar quando quiser."
+      }
+    },
+    {
+      "device": "PIXEL_7",
+      "observation": {
+        "before": "READY",
+        "after": "READY",
+        "message": "Seu kit está pronto. Copie a legenda ou baixe os arquivos.",
+        "transfers": 1,
+        "savedSha256": "0bcfdfb62c1eb9b64d29f43c0466256f4550f5216712172c2b76fba36ce00cdd",
+        "saveConfirmation": "Kit recebido. Guarde seus arquivos para usar quando quiser."
+      }
+    }
+  ]
+}

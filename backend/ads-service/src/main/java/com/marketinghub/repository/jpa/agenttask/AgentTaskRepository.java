@@ -515,4 +515,14 @@ public interface AgentTaskRepository extends JpaRepository<AgentTask, Long> {
       """)
   List<AgentTask> findRecentProcessDocuments(
       @Param("processDefinitionId") Long processDefinitionId, Pageable pageable);
+
+  /** Localiza o parecer vigente sem carregar o histórico integral do produto. */
+  Optional<AgentTask>
+      findFirstByProcessDefinitionIdAndSourceReferenceAndProcessActivityIdAndIdLessThanOrderByIdDesc(
+          Long processId, String reference, String activity, Long beforeId);
+
+  /** Inclui as delegações legadas ainda sem vínculo e as tarefas absorvidas pelo subprocesso. */
+  @Query(
+      "select t from AgentTask t where t.sourceReference=:legacy or t.reviewEvidenceParentId=:review order by t.id")
+  List<AgentTask> reviewChildren(@Param("review") Long review, @Param("legacy") String legacy);
 }

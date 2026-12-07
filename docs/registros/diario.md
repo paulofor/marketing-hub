@@ -177,3 +177,7 @@ A operação pode preparar candidatos a fabricar e entregar enquanto Jaspe está
 ## 04/12/2026 — preparação privada da Vega
 
 Na execução 103, a especificação 924 e a homologação 931 permaneciam aceitas. O protótipo recuperado da solicitação 4086 permitiu testar orientação por cor, salvamento, retomada e recuperação no navegador. A preparação local liga essa entrega à tarefa de Dédalo e à avaliação de Psique. A passagem da execução publicada e o impacto comercial dependem de evidências próprias. [Registro](../homologacao/turmalina-desenvolvimento-4110.md).
+
+### 7 de dezembro de 2026 — provas da revisão no Processo 3
+
+A execução 104 da Capella mostrou que uma tarefa excepcional sem atividade não chega à fila do agente. O complemento passou a ter atividades reserváveis por Dédalo e Psique e retorno explícito a Têmis. O aprendizável para outros produtos é medir a passagem pelo recebimento e pela devolução da prova no mesmo contexto. A homologação privada mede esse comportamento e preserva o parecer e o orçamento da execução. [Registro da homologação](../homologacao/capella-ciclo-evidencias-4138.md)

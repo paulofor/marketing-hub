@@ -22,7 +22,7 @@ class ProcessRunReviewEvidenceGuidance {
   /** Projeta delegações persistidas sem repetir a revisão nem autorizar a passagem do gate. */
   @Transactional(readOnly = true)
   public ProcessRunUserAction resolve(ProcessRun run) {
-    if (!"BLOCKED".equals(run.getStatus())
+    if ((!"BLOCKED".equals(run.getStatus()) && !"WAITING_ACTIVITY".equals(run.getStatus()))
         || !INTEGRITY_ACTIVITY.equals(run.getCurrentActivityId())
         || run.getSourceReference() == null) return null;
     var review =
@@ -39,8 +39,11 @@ class ProcessRunReviewEvidenceGuidance {
     long reviewId = review.orElseThrow().getId();
     String reference = "pde-review-evidence:" + reviewId;
     var delegated =
-        tasks.findBySourceReferenceOrderByCreatedAtAscIdAsc(reference).stream()
-            .filter(task -> reference.equals(task.getSourceReference()))
+        tasks.reviewChildren(reviewId, reference).stream()
+            .filter(
+                task ->
+                    reference.equals(task.getSourceReference())
+                        || Objects.equals(reviewId, task.getReviewEvidenceParentId()))
             .filter(task -> !"CANCELLED".equals(task.getStatus()))
             .filter(
                 task ->
@@ -55,6 +58,19 @@ class ProcessRunReviewEvidenceGuidance {
             .toList();
     if (delegated.isEmpty()) return null;
 
+    boolean bound = delegated.stream().anyMatch(t -> t.getReviewEvidenceParentId() != null);
+    if (bound)
+      return new ProcessRunUserAction(
+          "WAITING_ACTIVITY".equals(run.getStatus())
+              ? "PDE_EVIDENCE_IN_PROGRESS"
+              : "PDE_REVIEW_EVIDENCE",
+          "Complemento da revisão #" + reviewId,
+          run.getReason(),
+          run.getCurrentOwnerName(),
+          "Acompanhar provas e resultados",
+          "/agent-tasks?sourceReference=" + reference,
+          "O BPM devolve os resultados a Têmis ao completar os critérios.",
+          "internal://agent-tasks/" + reviewId);
     String responsible =
         delegated.stream()
             .map(task -> task.getAssignedAgent().getNickname())

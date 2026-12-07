@@ -182,4 +182,4 @@ Na execução 103, a especificação 924 e a homologação 931 permaneciam aceit
 
 A execução 104 da Capella mostrou que uma tarefa excepcional sem atividade não chega à fila do agente. O complemento passou a ter atividades reserváveis por Dédalo e Psique e retorno explícito a Têmis. O aprendizável para outros produtos é medir a passagem pelo recebimento e pela devolução da prova no mesmo contexto. A homologação privada mede esse comportamento e preserva o parecer e o orçamento da execução. [Registro da homologação](../homologacao/capella-ciclo-evidencias-4138.md)
 
-A conferência de compatibilidade da mesma entrega alcançou os contratos compartilhados com Mira e Vega. As revisões de prova registram os hashes anteriores e atuais e preservam a revisão independente e o histórico das duas candidatas.
+A conferência de compatibilidade da mesma entrega alcançou os contratos compartilhados com Mira e Vega. A entrada de inspeção fica no consumidor de Psique para preservar o executor homologado de Vega. A revisão de compatibilidade de Mira registra os hashes das fontes efetivamente alteradas e as observações documentais atuais.

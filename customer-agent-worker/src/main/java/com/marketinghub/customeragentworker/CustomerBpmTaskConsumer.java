@@ -491,6 +491,7 @@ public class CustomerBpmTaskConsumer {
     Path workDirectory = outbox.scenarioDirectory(taskId(task));
     try {
       String scenarioCode = scenarioCode(activityId(task));
+      ReviewEvidenceScenarioInput.prepare(json, task, scenarioCode, workDirectory);
       PdeAgentValidationHarnessRunner.HarnessExecution execution =
           pdeAgentValidationHarnessRunner.run(task, "SCENARIO", scenarioCode, workDirectory);
       KitCustomerSurfaceProof.validate(

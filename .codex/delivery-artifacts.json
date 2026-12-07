@@ -141,6 +141,7 @@
     "backend/ads-service/target/review-cycle-4138/scenario-results/hair-v3/scope.json",
     "backend/ads-service/target/review-cycle-4138/migration.txt",
     "backend/ads-service/target/review-cycle-4138/painel-desktop.png",
-    "backend/ads-service/target/review-cycle-4138/painel-mobile.png"
+    "backend/ads-service/target/review-cycle-4138/painel-mobile.png",
+    "backend/ads-service/target/review-cycle-4138/compatibilidade-mira.json"
   ]
 }

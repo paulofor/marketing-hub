@@ -231,31 +231,10 @@ public class PdeAgentValidationHarnessRunner {
     Path inputPath = workDirectory.resolve("agent-validation-input.json");
     Path outputPath = workDirectory.resolve("agent-validation-output.json");
     Path evidenceDirectory = workDirectory.resolve("agent-validation-evidence");
-    var review = target.at("/pdeContext/reviewEvidenceWork");
-    boolean visualSupplement = "pde-review-evidence-v1".equals(task.get("processCode"));
-    if (visualSupplement
-        && (!"SCENARIO".equals(mode)
-            || !"ADHERENT".equals(scenarioCode)
-            || !review.path("sourceReference").asText().equals(sourceReference)
-            || review.path("productId").asLong() != productId
-            || review.path("cycleId").asLong() != lineage.path("learningCycleId").asLong()
-            || !review.path("prototypeVersion").asText().equals(prototypeVersion)
-            || review.path("specialtyCode").asText().isBlank()
-            || (privateKit
-                ? !review.path("packageSha256").asText().matches("[a-f0-9]{64}")
-                    || !review.path("fixtureInput").isObject()
-                : !"ADHERENT".equals(review.path("repeatAcceptedScenario").asText())
-                    || !"ALL".equals(review.path("specialtyCode").asText()))))
-      throw new HarnessException(
-          "Psique precisa do pacote original, briefing sintético e hash da especialidade da tarefa antes da inspeção móvel.");
     String captureSessionId = UUID.randomUUID().toString();
     if (Files.isRegularFile(inputPath)) {
       var previous = json.readTree(inputPath.toFile());
-      if (visualSupplement
-              && privateKit
-              && (!review.path("packageSha256").equals(previous.path("expectedPackageSha256"))
-                  || !review.path("specialtyCode").equals(previous.path("specialtyCode")))
-          || !sourceUrl.equals(previous.path("sourceUrl").asText())
+      if (!sourceUrl.equals(previous.path("sourceUrl").asText())
           || !sourceReference.equals(previous.path("sourceReference").asText())
           || productId != previous.path("productId").asLong()
           || lineage.path("learningCycleId").asLong() != previous.path("cycleId").asLong()
@@ -292,12 +271,6 @@ public class PdeAgentValidationHarnessRunner {
       if (privateKit) {
         input.put("runtimeKind", "DETERMINISTIC_PRIVATE_KIT_V1");
         input.put("profileCode", acceptance.path("profileCode").asText());
-        if (visualSupplement) {
-          input.put("specialtyCode", review.path("specialtyCode").asText());
-          input.put("expectedPackageSha256", review.path("packageSha256").asText());
-          input.put("fixtureInput", review.path("fixtureInput"));
-          input.put("reviewDevice", "IPHONE_15_PRO");
-        }
       }
       var videoIntegration = target.path("pdeContext").path("videoIntegration");
       if (videoIntegration.isObject()) input.put("videoIntegration", videoIntegration);

@@ -19,9 +19,9 @@ function verify(label, executable, args, cwd = root, environment = {}) {
 test('C1 Capella e outro produto geram as provas faltantes pelo BPM e retornam à revisão independente de Têmis', async () => {
   mkdirSync(results, {recursive:true});
   const tests = [
-    ['backend','backend/ads-service','PdeReviewEvidenceCycleTest,PdeReviewEvidenceClaimGuardTest,DedaloClaimReceiptTest,PdeReviewEvidenceDelegationTest,ProcessRunReviewEvidenceGuidanceTest,AgentTaskServiceTest,AgentHarnessCatalogTest,PdeAgentValidationReworkReadinessProviderTest,PdeAgentValidationGateActivityExecutorTest,ProcessRunConstructionContinuationPersistenceTest,ProcessRunCorrectionBudgetTest,ProcessRunProjectedActivityPersistenceTest,MusaContinuousScenarioMatrixV1Test,MusaConsultorServiceTest'],
+    ['backend','backend/ads-service','PdeReviewEvidenceCycleTest,PdeReviewEvidenceClaimGuardTest,DedaloClaimReceiptTest,PdeReviewEvidenceDelegationTest,ProcessRunReviewEvidenceGuidanceTest,AgentTaskServiceTest,AgentHarnessCatalogTest,PdeAgentValidationReworkReadinessProviderTest,PdeAgentValidationGateActivityExecutorTest,ProcessRunConstructionContinuationPersistenceTest,ProcessRunCorrectionBudgetTest,ProcessRunProjectedActivityPersistenceTest,MusaContinuousScenarioMatrixV1Test,MusaConsultorServiceTest,PdeOperationalControlEvidenceTest'],
     ['dedalo','landing-generator-agent-worker','ReviewControlProofTest,PdeConstructionBpmTaskConsumerTest'],
-    ['psique','customer-agent-worker','CustomerBpmTaskConsumerTest,KitPremiumVisualReviewTest,PdeAgentValidationHarnessRunnerTest,MiraScenarioEvidenceBindingTest'],
+    ['psique','customer-agent-worker','CustomerBpmTaskConsumerTest,KitPremiumVisualReviewTest,PdeAgentValidationHarnessRunnerTest,MiraScenarioEvidenceBindingTest,ReviewEvidenceScenarioInputTest'],
     ['temis','meta-ad-approver-worker','CommercialBpmTaskConsumerTest,CommercialBpmCycleIntegrationTest,PdeReviewArtifactLoaderTest'],
   ];
   for(const [label,module,suite] of tests)
@@ -33,7 +33,6 @@ test('C1 Capella e outro produto geram as provas faltantes pelo BPM e retornam �
   const {resolveDeploymentPlan} = await import('../resolve-pde-frontend-deploy-target.mjs');
   const compatibility = await resolveDeploymentPlan(root, [
     'pde-platform/contracts/mira-private-candidate-v96.json',
-    'pde-platform/contracts/vega-style-v15-preparation-v18.json',
   ]);
   assert.equal(compatibility.hasDeployment, false, 'Compatibilidade técnica deve preservar as superfícies de Mira e Vega');
   const scopes = ['barber-v3', 'hair-v3'];

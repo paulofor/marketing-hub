@@ -2,7 +2,7 @@
   "origin": "LOCAL_MYSQL57_CHROMIUM_SYNTHETIC",
   "contractVersion": "PRIVATE_KIT_TESTED_CONTROLS_V1",
   "status": "PASS",
-  "observedAt": "2026-12-07T13:39:44.803Z",
+  "observedAt": "2026-12-07T14:33:57.739Z",
   "checks": [
     "Fila exige identidade do compositor.",
     "Produto, ciclo e versão incompatíveis recusados.",
@@ -25,7 +25,7 @@
     "replaySamePackage": true,
     "replayedEventsStored": 1,
     "inventoryFiles": 36,
-    "restoredPackageSha256": "2afdb518c3f447b714eacdc05967ca8b87e9dab03060ed71a54db5f53137171a",
+    "restoredPackageSha256": "e021a3f7b8a1ac7e4580abc5b9ecf78779d793004b65103e8ba7ad53786923fc",
     "transfersBefore": 0,
     "transfersAfter": 10,
     "expiredAccessHttp": 401,
@@ -42,9 +42,9 @@
     "backend/ads-service/src/main/resources/private-kit-v1/prototype.js": "616163d84bc24c21c0a961159d583e95869fe565a9fde5b47e2b57d9af5f82b6",
     "backend/ads-service/src/main/resources/private-kit-v1/prototype.css": "47386355c90e688a2847e3a9fd5f8a042abb84520c8745d4156298c73dca1d44",
     "infra/testing/private-kit/controls.mjs": "61e101d731dd9b45e4afd450e1ca809c3748b8ae5766df97f222ed6c59c2439d",
-    "customer-agent-worker/src/main/resources/browser/private-kit-harness.mjs": "f7b6d9c292c34f7acf1790a2cbd8d8f8aa1e2a099822aed09f3876575395a533"
+    "customer-agent-worker/src/main/resources/browser/private-kit-harness.mjs": "aaf9403562ae15dfefa4b256f63f2ec0611fc597591f6e76c8a356b42a98be32"
   },
-  "sourceFingerprint": "8504d9c2d913df1baa05f35071118461724101856c182188e4009e2c560037e3",
+  "sourceFingerprint": "a6b409792f0131b67fe5fa02c7db88d33460f35d8f9d56bcff5d6e8f4fda78ec",
   "recovery": [
     {
       "device": "DESKTOP_1440",
@@ -53,7 +53,7 @@
         "after": "READY",
         "message": "Seu kit está pronto. Copie a legenda ou baixe os arquivos.",
         "transfers": 1,
-        "savedSha256": "0bcfdfb62c1eb9b64d29f43c0466256f4550f5216712172c2b76fba36ce00cdd",
+        "savedSha256": "ef26d5754d09921495139a4114b3c38bb0e331c79f539b2aedad2f29029827a9",
         "saveConfirmation": "Kit recebido. Guarde seus arquivos para usar quando quiser."
       }
     },
@@ -64,7 +64,7 @@
         "after": "READY",
         "message": "Seu kit está pronto. Copie a legenda ou baixe os arquivos.",
         "transfers": 1,
-        "savedSha256": "0bcfdfb62c1eb9b64d29f43c0466256f4550f5216712172c2b76fba36ce00cdd",
+        "savedSha256": "ef26d5754d09921495139a4114b3c38bb0e331c79f539b2aedad2f29029827a9",
         "saveConfirmation": "Kit recebido. Guarde seus arquivos para usar quando quiser."
       }
     },
@@ -75,7 +75,7 @@
         "after": "READY",
         "message": "Seu kit está pronto. Copie a legenda ou baixe os arquivos.",
         "transfers": 1,
-        "savedSha256": "0bcfdfb62c1eb9b64d29f43c0466256f4550f5216712172c2b76fba36ce00cdd",
+        "savedSha256": "ef26d5754d09921495139a4114b3c38bb0e331c79f539b2aedad2f29029827a9",
         "saveConfirmation": "Kit recebido. Guarde seus arquivos para usar quando quiser."
       }
     }

@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { validateKitSafety, validatePreservedKitSafety } from './private-kit-safety-contract.mjs';
 import { validateFirstKitActions } from './private-kit-first-actions-contract.mjs';
@@ -13,6 +13,26 @@ let library;try{library=require('playwright-core');}catch(ex){if(ex.code!=='MODU
 const {chromium,devices}=library;
 const [inputFile,outputFile,directory]=process.argv.slice(2);
 const input=JSON.parse(await readFile(inputFile,'utf8'));
+if (basename(inputFile) === 'agent-validation-input.json') {
+  const scopePath = resolve(dirname(inputFile), 'review-evidence-scope.json');
+  const content = await readFile(scopePath, 'utf8').catch(error => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (content !== null) {
+    const scope = JSON.parse(content);
+    const identity = ['sourceReference', 'productId', 'cycleId', 'prototypeVersion'];
+    if (input.mode !== 'SCENARIO' || input.scenarioCode !== 'ADHERENT'
+        || identity.some(key => input[key] !== scope[key])
+        || !/^[a-f0-9]{64}$/.test(scope.packageSha256))
+      throw new Error('A composição da inspeção pertence a outra execução ou candidata.');
+    input.specialtyCode = scope.specialtyCode;
+    input.expectedPackageSha256 = scope.packageSha256;
+    input.fixtureInput = scope.fixtureInput;
+    input.reviewDevice = 'IPHONE_15_PRO';
+  }
+}
+
 const token=process.env.PDE_INTERNAL_API_TOKEN;if(!token)throw new Error('Credencial interna necessária.');
 const base=input.sourceUrl.replace(/\/prototype$/,'');
 const profiles={DESKTOP_1440:{viewport:{width:1440,height:900}},IPHONE_15_PRO:{...devices['iPhone 15 Pro'],defaultBrowserType:undefined},PIXEL_7:{...devices['Pixel 7'],defaultBrowserType:undefined}};

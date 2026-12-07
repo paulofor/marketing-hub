@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const fixture = new URL("./fixtures/mira-manufacturer-20261105.json", import.meta.url);
+const fixture = new URL("./fixtures/mira-manufacturer-20261207.json", import.meta.url);
 const maximumAgeMs = 30 * 86400000;
 
 // Valida snapshots sem renovar datas; o relógio é explícito somente nos testes desta função pura.

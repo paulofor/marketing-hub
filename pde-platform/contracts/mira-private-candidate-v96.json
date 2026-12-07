@@ -128,7 +128,7 @@
     },
     {
       "path": "customer-agent-worker/src/main/java/com/marketinghub/customeragentworker/PdeAgentValidationHarnessRunner.java",
-      "sha256": "b6e7ea9a9af865d2b303f7b7ed40eca333b7020c930d2dd4638b7314f2dfd8f0",
+      "sha256": "4bd8b93c2d56391303d61c35e50b47862a04ab0ede83fa5e1f7d832f8a18df0b",
       "promptMode": "FULL"
     },
     {
@@ -573,15 +573,15 @@
     },
     {
       "path": "customer-agent-worker/src/main/resources/browser/mira-manufacturer-fixture.mjs",
-      "sha256": "d208cd411c33984dbe713eb16bab65713a24edbe900495fe81711b3c8f87bbc0",
+      "sha256": "42cfcc5dcf3153811b3f36f6419dabfbcfa59eb9ebc9b7209150ca44dd1c44f2",
       "promptMode": "ATTESTED_REFERENCE",
-      "reviewSummary": "Validador existente no PR 5793: prazo de 30 dias, integridade e datas válidas; bytes reutilizados sem alteração."
+      "reviewSummary": "Valida o hash e os trinta dias de validade das fontes consultadas em 7 de dezembro de 2026."
     },
     {
       "path": "customer-agent-worker/src/main/resources/browser/fixtures/mira-manufacturer-20261105.json",
       "sha256": "08569b4755affe277b882fb89d855cd6675105d63bed3e7c7ad291e18c0b32dd",
       "promptMode": "ATTESTED_REFERENCE",
-      "reviewSummary": "Snapshot existente no PR 5793, reconsultado em 06/11 sem redatar sua observação ou renovar homologação."
+      "reviewSummary": "Observação de novembro preservada para rastrear a troca de fonte no executor."
     },
     {
       "path": "customer-agent-worker/src/test/js/mira-manufacturer-fixture.test.mjs",
@@ -689,6 +689,12 @@
       "path": "docs/homologacao/pde-context-budget-2026-11-22.md",
       "sha256": "42c275c567c60ec8c7d2165922cb0733c1f169189db4aa4e6b582020d0611738",
       "promptMode": "FULL"
+    },
+    {
+      "path": "customer-agent-worker/src/main/resources/browser/fixtures/mira-manufacturer-20261207.json",
+      "sha256": "847641f51b32de5e4256f2efd81da6f64ee106864661d42e5d9648392ddf9fd2",
+      "promptMode": "ATTESTED_REFERENCE",
+      "reviewSummary": "Nova consulta às duas páginas oficiais de teste em 7 de dezembro, com retorno HTTP 200, hashes das respostas e trechos conferidos."
     }
   ],
   "executableEvidence": [
@@ -1159,11 +1165,6 @@
     "baseManifestSha256": "4ee1e5b7341afc3a81ad08ceddc0fcf8aed0c43ef35ee9302293c4e6ab3950ab",
     "changedEvidence": [
       {
-        "path": "customer-agent-worker/src/main/java/com/marketinghub/customeragentworker/PdeAgentValidationHarnessRunner.java",
-        "previousSha256": "4bd8b93c2d56391303d61c35e50b47862a04ab0ede83fa5e1f7d832f8a18df0b",
-        "sha256": "b6e7ea9a9af865d2b303f7b7ed40eca333b7020c930d2dd4638b7314f2dfd8f0"
-      },
-      {
         "path": "backend/ads-service/src/main/java/com/marketinghub/product/service/agentvalidation/PdeAgentValidationReworkReadinessProvider.java",
         "previousSha256": "64ca2d98c282291bfd1e99fd28ac70633d13b26539dbed1c0bd1d4c8cb950450",
         "sha256": "50ae3995e986928817b058be94eb2b7d9af45739c16440bb8ffa768fe1f1a29d"
@@ -1182,12 +1183,23 @@
         "path": "backend/ads-service/src/test/java/com/marketinghub/businessprocess/automation/v1/service/ProcessRunConstructionContinuationPersistenceTest.java",
         "previousSha256": "459f93843833abf276657528b1eee5a3d269b2a13c260f07a2b64dbf0009339e",
         "sha256": "27216e84e6c9da683c406ea7f57edd879a0f5f0e8a5c89e0417b7e1757dcc9fc"
+      },
+      {
+        "path": "customer-agent-worker/src/main/resources/browser/mira-manufacturer-fixture.mjs",
+        "previousSha256": "d208cd411c33984dbe713eb16bab65713a24edbe900495fe81711b3c8f87bbc0",
+        "sha256": "42cfcc5dcf3153811b3f36f6419dabfbcfa59eb9ebc9b7209150ca44dd1c44f2"
       }
     ],
-    "validatedAt": "2026-12-07T14:14:11+00:00",
+    "validatedAt": "2026-12-07T14:21:50+00:00",
     "validationReport": "docs/homologacao/capella-ciclo-evidencias-4138.md",
     "independentReviewRequired": true,
-    "commercialApprovalRenewed": false
+    "commercialApprovalRenewed": false,
+    "newEvidence": [
+      {
+        "path": "customer-agent-worker/src/main/resources/browser/fixtures/mira-manufacturer-20261207.json",
+        "sha256": "847641f51b32de5e4256f2efd81da6f64ee106864661d42e5d9648392ddf9fd2"
+      }
+    ]
   },
   "sharedHarnessCompatibility": {
     "scope": "O BPM exige o parecer de origem e a versão antes de despachar o complemento. O executor mantém o comportamento do cenário original para tarefas ordinárias.",

@@ -16,17 +16,26 @@ function verify(label, executable, args, cwd = root, environment = {}) {
   assert.equal(run.status, 0, run.error?.message || label + (run.signal ? " interrompido por "+run.signal : "") + '\n' + log.slice(-8000));
 }
 
-test('C1 Capella e outro produto geram as provas faltantes pelo BPM e retornam à revisão independente de Têmis', () => {
+test('C1 Capella e outro produto geram as provas faltantes pelo BPM e retornam à revisão independente de Têmis', async () => {
   mkdirSync(results, {recursive:true});
   const tests = [
-    ['backend','backend/ads-service','PdeReviewEvidenceCycleTest,PdeReviewEvidenceClaimGuardTest,DedaloClaimReceiptTest,PdeReviewEvidenceDelegationTest,ProcessRunReviewEvidenceGuidanceTest,AgentTaskServiceTest,AgentHarnessCatalogTest,PdeAgentValidationReworkReadinessProviderTest,PdeAgentValidationGateActivityExecutorTest,ProcessRunConstructionContinuationPersistenceTest,ProcessRunCorrectionBudgetTest'],
+    ['backend','backend/ads-service','PdeReviewEvidenceCycleTest,PdeReviewEvidenceClaimGuardTest,DedaloClaimReceiptTest,PdeReviewEvidenceDelegationTest,ProcessRunReviewEvidenceGuidanceTest,AgentTaskServiceTest,AgentHarnessCatalogTest,PdeAgentValidationReworkReadinessProviderTest,PdeAgentValidationGateActivityExecutorTest,ProcessRunConstructionContinuationPersistenceTest,ProcessRunCorrectionBudgetTest,ProcessRunProjectedActivityPersistenceTest,MusaContinuousScenarioMatrixV1Test,MusaConsultorServiceTest'],
     ['dedalo','landing-generator-agent-worker','ReviewControlProofTest,PdeConstructionBpmTaskConsumerTest'],
-    ['psique','customer-agent-worker','CustomerBpmTaskConsumerTest,KitPremiumVisualReviewTest,PdeAgentValidationHarnessRunnerTest'],
-    ['temis','meta-ad-approver-worker','CommercialBpmTaskConsumerTest,CommercialBpmCycleIntegrationTest'],
+    ['psique','customer-agent-worker','CustomerBpmTaskConsumerTest,KitPremiumVisualReviewTest,PdeAgentValidationHarnessRunnerTest,MiraScenarioEvidenceBindingTest'],
+    ['temis','meta-ad-approver-worker','CommercialBpmTaskConsumerTest,CommercialBpmCycleIntegrationTest,PdeReviewArtifactLoaderTest'],
   ];
   for(const [label,module,suite] of tests)
     verify(label,'mvn',['-q','-f',module+'/pom.xml','-DargLine=-Xmx512m -XX:ActiveProcessorCount=2','-Dtest='+suite,'test']);
   verify('painel','npm',['exec','--','vitest','run','--maxWorkers=1','--minWorkers=1','src/pages/agent/ActiveAgentTasksPage.test.tsx'],path.join(root,'frontend'));
+  verify('compatibilidade-das-atestacoes', 'node', [
+    'scripts/build-commercial-review-evidence.mjs', '.', path.join(results, 'commercial-review-evidence'),
+  ]);
+  const {resolveDeploymentPlan} = await import('../resolve-pde-frontend-deploy-target.mjs');
+  const compatibility = await resolveDeploymentPlan(root, [
+    'pde-platform/contracts/mira-private-candidate-v96.json',
+    'pde-platform/contracts/vega-style-v15-preparation-v18.json',
+  ]);
+  assert.equal(compatibility.hasDeployment, false, 'Compatibilidade técnica deve preservar as superfícies de Mira e Vega');
   const scopes = ['barber-v3', 'hair-v3'];
   if (scopes.some(scope => !existsSync(path.join(results,'scenario-results',scope,'scope.json')))) {
     verify('kit-local','bash',['infra/testing/private-kit/run-local.sh'],root,{

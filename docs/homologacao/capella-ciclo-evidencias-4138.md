@@ -33,3 +33,9 @@ A aceitação privada preservada no parecer 940 identifica o backend `adbee7970f
 A rodada física recuperou 36 arquivos e o mesmo hash após retorno, limitou a duas reservas em quatro pedidos simultâneos, aceitou dez transferências e recusou acesso após expiração ou revogação. Os callbacks de Psique confirmaram as capturas móveis dos pacotes originais de barbearia e cabelo em identidades sintéticas distintas. No MySQL 5.7.44, o rollback antes de uso e a reaplicação passaram. Com tarefa já vinculada, a reversão parou antes de alterar o histórico. O teste de aceite reproduz a passagem com `node --test --test-reporter=tap scripts/tests/test-bpm-review-evidence-cycle.cjs`.
 
 Na tela local, Chromium em desktop e iPhone 15 Pro emulado exibiram, na mesma revisão sintética, a prova concluída de Dédalo e a pendente de Psique. O filtro chegou ao endpoint com o número do parecer.
+
+## Compatibilidade dos produtos que usam o mesmo executor
+
+O CI do [PR 5935](https://github.com/paulofor/marketing-hub/pull/5935) apontou divergência entre o executor de Psique e a prova vigente de Mira. O empacotador comercial reproduziu o erro na sandbox. A conferência de todos os manifestos vigentes identificou cinco fontes da Mira e uma fonte da Vega afetadas. A versão do produto e o conteúdo das superfícies privadas são os mesmos.
+
+Reescrever os hashes nos manifestos históricos apagaria a referência das avaliações anteriores. Duplicar o executor e o serviço de processos criaria dois controles de rumo. Foram emitidas duas revisões de compatibilidade, vinculadas aos manifestos anteriores pelo SHA-256. Os caminhos e hashes anteriores e atuais estão explícitos em cada revisão. O resolvedor de publicação do PDE mantém as duas superfícies fora do deploy desta mudança. A conferência do pacote de provas passou com 878 arquivos e 236 manifestos. O teste C1 passou a verificar o pacote comercial, a seleção de publicação e os percursos já existentes de Mira e Vega a cada execução.

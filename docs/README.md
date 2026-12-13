@@ -39,6 +39,7 @@ O cabeçalho recomendado é:
 - Experimentos e funis: `docs/canonical/procedimento-experimento-canon.v1.md`, `docs/canonical/manual-experiments-flow-canon.v1.md` e `docs/canonical/trafego-frio-compra-direta-canon.v1.md`.
 - Landing pages: `docs/canonical/geralanding-arquitetura-canon.v1.md` e `docs/canonical/gerasalespage-arquitetura-canon.v1.md`.
 - Geração de imagens e seleção do modelo visual: `docs/canonical/image-generation-model-canon.v1.md`.
+- Distribuição orgânica: [fila de vídeos](marketing/distribuicao-organica-videos.md) e [guia de automação no Instagram](marketing/automacao-instagram.md).
 - Banco e Liquibase: `docs/database/liquibase-mysql57.md` e `docs/canonical/liquibase-mysql57-temporal-fields-canon.v1.md`.
 - Evidências e incidentes: `docs/registros/`, `docs/diagnostics/`, `docs/diagnosticos/` e `relatorios/`.
 - Suporte OpenAI de Capella: [diagnóstico da escuta do anúncio #74, com mensagem e ZIP para download](diagnosticos/capella-openai-escuta-74/README.md).

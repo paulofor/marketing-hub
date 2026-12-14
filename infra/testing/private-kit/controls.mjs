@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const root='http://127.0.0.1:57282/api/pde/kit/private/v1';
@@ -62,4 +63,31 @@ assert.equal((await request('/assets/private-secret.png',{session:recovery.data.
 assert.equal((await request('/internal/sessions/'+recovery.data.sessionId,{method:'DELETE'})).status,200);
 assert.equal((await request('/session',{session:recovery.data.sessionToken})).status,401);proof.push('Reutilização preserva hash; dez transferências; eventos sem duplicação e revogação bloqueia acesso.');
 assert.ok(!JSON.stringify(report).includes(token));assert.ok(report.sessions.every(s=>s.events.every(e=>e.origin==='AGENT_VALIDATION'&&e.mh_internal_test===true)));proof.push('Auditoria sem credenciais e eventos técnicos inelegíveis como venda.');
-await writeFile(process.argv[2],JSON.stringify({contractVersion:'PRIVATE_KIT_CONTROLS_V1',status:'PASS',observedAt:new Date().toISOString(),checks:proof,providerCalls:0,externalEffects:0},null,2));console.log('Controles privados: '+proof.length+' grupos aprovados.');
+// Avança somente a fixture descartável do MySQL local para exercitar a expiração sem aguardar 30 dias.
+const expired = await create(8029, 7029);
+assert.equal(expired.status, 200);
+assert.match(expired.data.sessionId, /^[a-f0-9-]{36}$/);
+const composeProject = process.env.KIT_TEST_COMPOSE_PROJECT;
+assert.ok(composeProject);
+execFileSync('docker', ['compose', '-p', composeProject, '-f', 'infra/testing/private-kit/compose.yml',
+  'exec', '-T', 'mysql', 'mysql', '-ukit', '-pkit-local-only', 'kit_local', '-e',
+  `UPDATE kit_private_session_v1 SET expires_at = UTC_TIMESTAMP() WHERE id = '${expired.data.sessionId}' AND cycle_id = 7029`],
+  { stdio: ['ignore', 'ignore', 'pipe'] });
+const expiredAccess = await request('/session', { session: expired.data.sessionToken });
+assert.equal(expiredAccess.status, 401);
+const observations = {
+  parallelReservations: { requested: entries.length, accepted: entries.filter(r => r.status === 200).length,
+    refused: entries.filter(r => r.status === 409).length, queued: queue.length },
+  replaySameSession: duplicate.data.sessionId === primary.data.sessionId,
+  replaySamePackage: restored.data.manifest.zipSha256 === ready.manifest.zipSha256,
+  replayedEventsStored: session.events.filter(e => e.eventId === eventId).length,
+  inventoryFiles: restored.data.manifest.files.length,
+  restoredPackageSha256: restored.data.manifest.zipSha256,
+  transfersBefore: restored.data.transfers,
+  transfersAfter: (await request('/internal/cycles/7007/report')).data.sessions.find(s => s.id === recovery.data.sessionId).transfers,
+  expiredAccessHttp: expiredAccess.status,
+  revokedAccessHttp: (await request('/session', { session: recovery.data.sessionToken })).status,
+};
+assert.equal(observations.inventoryFiles, 36);
+assert.equal(observations.transfersAfter - observations.transfersBefore, 10);
+await writeFile(process.argv[2],JSON.stringify({contractVersion:'PRIVATE_KIT_CONTROLS_V1',status:'PASS',observedAt:new Date().toISOString(),checks:proof,observations,providerCalls:0,externalEffects:0},null,2));console.log('Controles privados: '+proof.length+' grupos aprovados.');

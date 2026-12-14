@@ -245,6 +245,114 @@ class ProcessRunConstructionContinuationPersistenceTest {
     return state;
   }
 
+  /** Persiste o caminho do bloqueio ao cálculo final, com uma única revisão após a cobertura. */
+  @Test
+  void returnsToSameReviewThenDispatchesGateOnlyAfterIndependentAcceptance() throws Exception {
+    final String review = "commercialIntegrityReview", gate = "agentValidationGate";
+    var definition = definitions.findById(117L).orElseThrow();
+    definition.setDiagramJson(
+        "{\"nodes\":[{\"id\":\"commercialIntegrityReview\",\"type\":\"TASK\"},{\"id\":\"agentValidationGate\",\"type\":\"TASK\"}],\"flows\":[{\"from\":\"commercialIntegrityReview\",\"to\":\"agentValidationGate\"}]}");
+    when(prerequisite.pending(cycle)).thenReturn(null);
+    var control =
+        mock(
+            com.marketinghub
+                .businessprocess
+                .execution
+                .service
+                .productProcessExecutions
+                .ProductProcessActivityExecutionControlResponse
+                .class);
+    when(control.actionAvailable()).thenReturn(true);
+    when(control.interactionType()).thenReturn("COMMAND");
+    ReflectionTestUtils.setField(
+        context, "correctionBudget", mock(ProcessRunCorrectionBudget.class));
+    when(control.executorType()).thenReturn("AGENT");
+    var reviewActivity = snapshot(117L, review).activities().getFirst();
+    when(reviewActivity.executionControl()).thenReturn(control);
+    when(reviewActivity.executionRequestAvailable()).thenReturn(true);
+    var gateActivity = snapshot(117L, gate).activities().getFirst();
+    when(gateActivity.executionControl()).thenReturn(control);
+    when(gateActivity.executionRequestAvailable()).thenReturn(true);
+    when(gateActivity.sequenceNumber()).thenReturn(2);
+    var board = snapshot(117L, review);
+    when(board.activities()).thenReturn(List.of(reviewActivity, gateActivity));
+    when(board.selectedActivityCount()).thenReturn(2);
+    when(activities.productProcessExecutions(
+            117L, productId, cycle.getId(), 27L, false, command.sourceReference()))
+        .thenReturn(board);
+    when(activities.productProcessExecutions(117L, productId, cycle.getId(), 27L, false))
+        .thenReturn(board);
+    var result =
+        mock(
+            com.marketinghub
+                .businessprocess
+                .execution
+                .service
+                .requestProductProcessActivityExecution
+                .ProductProcessActivityExecutionRequestResponse
+                .class);
+    when(result.sourceReference()).thenReturn(command.sourceReference());
+    when(activities.requestProductActivityExecution(
+            eq(117L),
+            eq(productId),
+            anyString(),
+            isNull(),
+            eq(cycle.getId()),
+            eq(command.sourceReference())))
+        .thenReturn(result);
+    var run =
+        transaction.execute(
+            ignored -> {
+              runs.findById(communication.getId()).orElseThrow().setStatus("CLOSED");
+              runs.findById(planning.getId()).orElseThrow().setStatus("COMPLETED");
+              var r = new ProcessRun();
+              r.setProductId(productId);
+              r.setProcessDefinitionId(117L);
+              r.setChainDefinitionId(27L);
+              r.setLearningCycleId(cycle.getId());
+              r.setSourceReference(command.sourceReference());
+              r.setScopeKey(
+                  ReflectionTestUtils.invokeMethod(service, "scope", productId, 117L, command));
+              r.setCurrentActivityId(review);
+              r.setStatus("BLOCKED");
+              r.setReason("Aguardando provas");
+              r.setCreatedAt(Instant.now());
+              r.setUpdatedAt(Instant.now());
+              r.setLastReconciledAt(Instant.now());
+              return runs.saveAndFlush(r);
+            });
+    var collection = mock(com.marketinghub.agenttask.PdeReviewEvidenceCycle.class);
+    ReflectionTestUtils.setField(service, "reviewCycle", collection);
+    when(collection.advance(any()))
+        .thenReturn(
+            new com.marketinghub.agenttask.PdeReviewEvidenceCycle.Progress(
+                "WAITING_ACTIVITY", "Tarefa de prova em execução", "Psique", null));
+    service.reconcile(run.getId());
+    assertThat(runs.findById(run.getId()).orElseThrow().getStatus()).isEqualTo("WAITING_ACTIVITY");
+    verify(activities, never())
+        .requestProductActivityExecution(
+            eq(117L), eq(productId), anyString(), isNull(), eq(cycle.getId()), anyString());
+    when(collection.advance(any()))
+        .thenReturn(
+            new com.marketinghub.agenttask.PdeReviewEvidenceCycle.Progress(
+                "RUNNING", "Cobertura entregue", "Têmis", "b".repeat(64)));
+    service.reconcile(run.getId());
+    verify(activities)
+        .requestProductActivityExecution(
+            117L, productId, review, null, cycle.getId(), command.sourceReference());
+    verify(activities, never())
+        .requestProductActivityExecution(
+            117L, productId, gate, null, cycle.getId(), command.sourceReference());
+    when(collection.advance(any())).thenReturn(null);
+    when(reviewActivity.objectiveAchieved()).thenReturn(true);
+    when(reviewActivity.operationalState()).thenReturn("COMPLETED");
+    service.reconcile(run.getId());
+    verify(activities)
+        .requestProductActivityExecution(
+            117L, productId, gate, null, cycle.getId(), command.sourceReference());
+    assertThat(runs.findById(run.getId()).orElseThrow().getCurrentActivityId()).isEqualTo(gate);
+  }
+
   /**
    * Recupera o mesmo ciclo, impede repetição de Íris e libera 4 somente depois da prova atual de 3.
    */

@@ -532,6 +532,7 @@ class PdeConstructionBpmTaskConsumerTest {
             "pde-construction-approval/access",
             "pde-commercial-plan-offer/productArchitecture",
             "turmalina-software-development-v1/implementSoftware",
+            "pde-review-evidence-v1/collectControls",
             "pde-tasting-proof-of-value/materialization");
   }
 

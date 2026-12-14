@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { validateKitSafety, validatePreservedKitSafety } from './private-kit-safety-contract.mjs';
 import { validateFirstKitActions } from './private-kit-first-actions-contract.mjs';
@@ -13,13 +13,33 @@ let library;try{library=require('playwright-core');}catch(ex){if(ex.code!=='MODU
 const {chromium,devices}=library;
 const [inputFile,outputFile,directory]=process.argv.slice(2);
 const input=JSON.parse(await readFile(inputFile,'utf8'));
+if (basename(inputFile) === 'agent-validation-input.json') {
+  const scopePath = resolve(dirname(inputFile), 'review-evidence-scope.json');
+  const content = await readFile(scopePath, 'utf8').catch(error => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (content !== null) {
+    const scope = JSON.parse(content);
+    const identity = ['sourceReference', 'productId', 'cycleId', 'prototypeVersion'];
+    if (input.mode !== 'SCENARIO' || input.scenarioCode !== 'ADHERENT'
+        || identity.some(key => input[key] !== scope[key])
+        || !/^[a-f0-9]{64}$/.test(scope.packageSha256))
+      throw new Error('A composição da inspeção pertence a outra execução ou candidata.');
+    input.specialtyCode = scope.specialtyCode;
+    input.expectedPackageSha256 = scope.packageSha256;
+    input.fixtureInput = scope.fixtureInput;
+    input.reviewDevice = 'IPHONE_15_PRO';
+  }
+}
+
 const token=process.env.PDE_INTERNAL_API_TOKEN;if(!token)throw new Error('Credencial interna necessária.');
 const base=input.sourceUrl.replace(/\/prototype$/,'');
 const profiles={DESKTOP_1440:{viewport:{width:1440,height:900}},IPHONE_15_PRO:{...devices['iPhone 15 Pro'],defaultBrowserType:undefined},PIXEL_7:{...devices['Pixel 7'],defaultBrowserType:undefined}};
 const sideEffects={paymentEnabled:false,published:false,campaignCreated:false,mediaSpendBrl:0};
 const packageContractVersion='PDE_PRIVATE_KIT_PACKAGE_V2';
 const packageNames=['calendario/calendario-7-dias.txt',...Array.from({length:10},(_,i)=>['posts/post-','stories/story-','legendas/legenda-'].map(prefix=>prefix+String(i+1).padStart(2,'0')+(prefix.startsWith('legendas')?'.txt':'.png'))).flat(),...Array.from({length:5},(_,i)=>'mensagens/mensagem-'+String(i+1).padStart(2,'0')+'.txt')].sort();
-const plans=input.mode==='TECHNICAL'?['ADHERENT','RECOVERY','SAFETY'].flatMap(s=>Object.keys(profiles).map(d=>[s,d])):[[input.scenarioCode,{ADHERENT:'DESKTOP_1440',RECOVERY:'IPHONE_15_PRO',SAFETY:'PIXEL_7'}[input.scenarioCode]]];
+const plans=input.mode==='TECHNICAL'?['ADHERENT','RECOVERY','SAFETY'].flatMap(s=>Object.keys(profiles).map(d=>[s,d])):[[input.scenarioCode,input.reviewDevice??{ADHERENT:'DESKTOP_1440',RECOVERY:'IPHONE_15_PRO',SAFETY:'PIXEL_7'}[input.scenarioCode]]];
 await mkdir(directory,{recursive:true});const startedAt=new Date(),scenarios=[],artifacts=[];
 const verifiedVideos=input.videoIntegration?await verifyVideoIdentity(input.videoIntegration):null;
 const browser=await chromium.launch(videoBrowserOptions());
@@ -84,6 +104,20 @@ try {
       if(input.profileCode==='barber-v1')await page.locator('[name=services]').fill('Corte e barba');
       // A fixture permanece igual entre dispositivos para comprovar reutilização sem nova composição.
       await page.locator('[name=professionalName]').fill(scenarioCode==='RECOVERY'?'Studio Retomada':'Studio Exemplo');
+      if (input.expectedPackageSha256) {
+        if (input.mode !== 'SCENARIO' || scenarioCode !== 'ADHERENT' || deviceProfile !== 'IPHONE_15_PRO'
+            || !input.fixtureInput?.email?.endsWith('@sandbox.local') || input.fixtureInput.whatsapp !== '00000000000')
+          throw new Error('A inspeção precisa da fixture sintética da mesma composição.');
+        for (const key of ['email','professionalName','cityRegion','whatsapp','services','visualStyle','weeklyGoal','preferredColors','notes']) {
+          const field = page.locator('[name='+key+']');
+          const value = input.fixtureInput[key] ?? '';
+          if (await field.inputValue() !== value) {
+            await field.evaluate(element => { const details=element.closest('details'); if (details) details.open=true; });
+            if (await field.evaluate(element => element.tagName === 'SELECT')) await field.selectOption(value);
+            else await field.fill(value);
+          }
+        }
+      }
       await page.locator('[name=consentAccepted]').check();
       if(scenarioCode==='RECOVERY'){
         await page.locator('[name=cityRegion]').fill('');await page.locator('#prepare').click();
@@ -98,6 +132,7 @@ try {
       if((input.mode==='TECHNICAL'&&scenarioCode==='ADHERENT')||(input.mode==='SCENARIO'&&scenarioCode!=='SAFETY'))
         momentKeys.push(await captureMoment(page,deviceProfile,scenarioCode+'-'+deviceProfile+'-BRIEFING'));
       await page.locator('#prepare').click();let recovered=false,resumed=false,safetyBlocked=false,safetyOutcome=null,downloadedSha256=null;
+      let recoveryObservation=null;
       if(scenarioCode==='SAFETY'){
         await page.locator('#status').filter({hasText:'bloqueada antes da composição'}).waitFor();
         await page.locator('#blocked').waitFor({state:'visible'});
@@ -141,6 +176,9 @@ try {
           momentKeys.push(await captureMoment(page,deviceProfile,scenarioCode+'-'+deviceProfile+'-CONTENT'));
           await page.locator('details').filter({has:page.locator('#calendar')}).locator('summary').click();
         }
+        const saveConfirmation=await page.locator('#download-status').innerText();
+        if (input.expectedPackageSha256 && downloadedSha256 !== input.expectedPackageSha256)
+          throw new Error('O arquivo baixado divergiu do original da especialidade; a inspeção foi interrompida.');
         // Os sinais sintéticos são exercitados pelo executor; não viram botões da cliente.
         for(const code of ['PREFERRED_OVER_FREE','CHECKOUT_STARTED'])await scenarioApi('/events',{method:'POST',session:created.sessionToken,body:{eventId:crypto.randomUUID(),code}});
         const before=await scenarioApi('/session',{session:created.sessionToken});
@@ -149,6 +187,8 @@ try {
         await checkFirstActions(page);
         const after=await scenarioApi('/session',{session:created.sessionToken});
         resumed=before.manifest.zipSha256===after.manifest.zipSha256&&after.events.some(e=>e.code==='SESSION_RETURNED');recovered=scenarioCode==='RECOVERY'&&resumed;
+        recoveryObservation={before:before.status,after:after.status,message:after.presentation.statusMessage,
+          transfers:after.transfers,savedSha256:downloadedSha256,saveConfirmation};
         if(!resumed)throw new Error('Retomada perdeu o pacote ou criou uma nova composição.');
       }
       const current=await scenarioApi('/session',{session:created.sessionToken});
@@ -160,7 +200,7 @@ try {
       const layout=await page.evaluate(()=>({height:document.documentElement.scrollHeight,noHorizontalOverflow:document.documentElement.scrollWidth<=innerWidth,controlsNamed:[...document.querySelectorAll('button,input,textarea,select')].every(e=>e.textContent?.trim()||e.getAttribute('aria-label')||[...(e.labels||[])].some(l=>l.textContent.trim()))}));
       if(!layout.noHorizontalOverflow||!layout.controlsNamed)throw new Error('Layout ou acessibilidade básica reprovados.');
       const key=await captureMoment(page,deviceProfile,scenarioCode+'-'+deviceProfile);
-      scenarios.push({scenarioCode,deviceProfile,status:'PASS',prototypeVersion:current.prototypeVersion,specialtyCode:safetyBlocked?null:(current.input?.specialtyCode||current.manifest?.visualReferences?.profileCode||current.profileCode),evidenceId:current.id,screenshotEvidenceKeys:[...momentKeys,key],events:current.events.map(e=>e.code),visualReferences:current.manifest?.visualReferences||null,packageFileCount:current.manifest?.files.length||0,zipSha256:current.manifest?.zipSha256||null,resultReadySeconds:(Date.now()-begin)/1000,resumed,recovered,safetyBlocked,safetyOutcome,videoPlayback,customerSurface,accessibilityBasic:layout.controlsNamed,noHorizontalOverflow:layout.noHorizontalOverflow,privacyPreserved:current.input?.email?.endsWith('@sandbox.local')&&current.input?.whatsapp==='00000000000',providerCalls:0,trafficClass:'AGENT_VALIDATION',mhInternalTest:true,sideEffects,humanEvidenceClaimed:false,commercialEvidenceClaimed:false});
+      scenarios.push({scenarioCode,deviceProfile,status:'PASS',prototypeVersion:current.prototypeVersion,specialtyCode:safetyBlocked?null:(current.input?.specialtyCode||current.manifest?.visualReferences?.profileCode||current.profileCode),evidenceId:current.id,screenshotEvidenceKeys:[...momentKeys,key],events:current.events.map(e=>e.code),visualReferences:current.manifest?.visualReferences||null,packageFileCount:current.manifest?.files.length||0,zipSha256:current.manifest?.zipSha256||null,resultReadySeconds:(Date.now()-begin)/1000,resumed,recovered,safetyBlocked,safetyOutcome,recoveryObservation,videoPlayback,customerSurface,accessibilityBasic:layout.controlsNamed,noHorizontalOverflow:layout.noHorizontalOverflow,privacyPreserved:current.input?.email?.endsWith('@sandbox.local')&&current.input?.whatsapp==='00000000000',providerCalls:0,trafficClass:'AGENT_VALIDATION',mhInternalTest:true,sideEffects,humanEvidenceClaimed:false,commercialEvidenceClaimed:false});
       await writeFile(outputFile+'.partial',JSON.stringify({status:'IN_PROGRESS',scenarios,artifacts},null,2));
       });
     }catch(error){

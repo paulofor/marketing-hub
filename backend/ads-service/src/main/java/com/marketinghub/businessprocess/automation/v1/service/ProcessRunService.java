@@ -48,6 +48,9 @@ public class ProcessRunService {
   private ProcessRunPauseGuidance pauseGuidance;
 
   @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private com.marketinghub.agenttask.PdeReviewEvidenceCycle reviewCycle;
+
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
   private com.marketinghub.businessprocesschain.learningcycle.v1.service
           .LearningCycleVideoContinuation
       videoContinuation;
@@ -288,7 +291,8 @@ public class ProcessRunService {
             requirePlay(productId);
             String blocker = dispatchBlockReason(run);
             if (blocker != null) throw new ResponseStatusException(HttpStatus.CONFLICT, blocker);
-            if (("BLOCKED".equals(run.getStatus()) || "WAITING_INPUT".equals(run.getStatus()))
+            if (reviewCycle == null
+                && ("BLOCKED".equals(run.getStatus()) || "WAITING_INPUT".equals(run.getStatus()))
                 && "commercialIntegrityReview".equals(run.getCurrentActivityId())) {
               var evidence =
                   activities.routePreservedPdeReviewEvidence(
@@ -420,7 +424,8 @@ public class ProcessRunService {
    * trabalho das delegações. Lê pareceres pela projeção funcional, sem auditoria, e registra a
    * impressão digital da entrada usada em cada disparo. Toda nova tarefa de agente confere o teto
    * do ciclo antes do disparo, inclusive a primeira; saldo ausente pausa o fluxo. Comunicação sem
-   * homologação atual aguarda o Processo 3 e expõe seu caminho sem disparar nova tarefa.
+   * homologação atual aguarda o Processo 3. A devolução de provas usa o hash aceito como nova
+   * entrada da revisão.
    */
   private ProcessRunResponse advance(ProcessRun run) {
     if (Set.of("PAUSED", "COMPLETED", "ERROR", "CLOSED").contains(run.getStatus()))
@@ -541,6 +546,12 @@ public class ProcessRunService {
           "Aguardando outro processo deste produto encerrar ou ser pausado.",
           "QUEUED");
       return response(run);
+    }
+    var evidenceTurn = reviewCycle == null ? null : reviewCycle.advance(run);
+    if (evidenceTurn != null && evidenceTurn.returnHash() == null) {
+      run.setCurrentOwnerName(evidenceTurn.owner());
+      transition(run, evidenceTurn.status(), evidenceTurn.message(), "REVIEW_EVIDENCE_CYCLE");
+      return response(run, snapshot);
     }
     String developmentWait = softwareDevelopment == null ? null : softwareDevelopment.pending(run);
     var candidates =
@@ -690,6 +701,8 @@ public class ProcessRunService {
       }
     }
     String inputVersion = String.valueOf(context.inputVersion(run));
+    if (evidenceTurn != null && "commercialIntegrityReview".equals(activity.activityId()))
+      inputVersion += "|review-evidence:" + evidenceTurn.returnHash();
     String actionKey = actionKey(run, activity, ordered, correctionInputs, inputVersion);
     if (events.existsByRunIdAndActionKey(run.getId(), actionKey)) {
       transition(
@@ -1420,7 +1433,8 @@ public class ProcessRunService {
     if (!seen.add(run.getId())) throw new IllegalStateException("Ciclo inválido de subprocessos.");
     var snapshot = context.read(run, false);
     if (refreshProgress) updateCounts(run, snapshot);
-    return snapshot.activities().stream().anyMatch(a -> activityInFlight(run, a))
+    return (reviewCycle != null && reviewCycle.inFlight(run))
+        || snapshot.activities().stream().anyMatch(a -> activityInFlight(run, a))
         || runs.findAllByParentRunId(run.getId()).stream()
             .anyMatch(child -> inFlight(child, seen, refreshProgress));
   }

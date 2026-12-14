@@ -516,6 +516,9 @@ public class CommercialBpmTaskConsumer {
             .replace(
                 "{{TASK_CONTEXT}}",
                 json.writeValueAsString(CatalogPromptInput.context(promptContext)));
+    if (isAgentValidationTask(task)
+        && json.valueToTree(task).at("/taskTarget/pdeContext/reviewEvidenceSupplement").isObject())
+      activityPromptPart += "\n\n" + read("prompts/bpm/pde-review-evidence-return-v1.md");
     return new PromptComposition(
         agentPromptPart + "\n\n" + activityPromptPart, agentPromptPart, activityPromptPart);
   }
@@ -727,6 +730,16 @@ public class CommercialBpmTaskConsumer {
             "O destino de correção contradiz o parecer de integridade.");
     }
     if (result.has("evidenceGaps")) validateEvidenceGaps(result, checks);
+    var supplement =
+        new ObjectMapper().valueToTree(target).at("/pdeContext/reviewEvidenceSupplement");
+    if (supplement.isObject()
+        && !java.util.stream.StreamSupport.stream(result.path("evidence").spliterator(), false)
+            .anyMatch(
+                item ->
+                    ("PDE_REVIEW_EVIDENCE:" + supplement.path("reportSha256").asText())
+                        .equals(item.asText())))
+      throw new IllegalArgumentException(
+          "O novo parecer precisa citar o complemento exato que Têmis inspecionou.");
   }
 
   /** Exige uma prova verificável para cada critério sem cobertura em parecer novo. */

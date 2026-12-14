@@ -8,6 +8,9 @@ export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -XX:ActiveProcessorCount=2 -XX:
 if [[ -z "${KIT_TEST_DB_HOST:-}" && "${DOCKER_HOST:-}" == tcp://sandbox-docker:* ]]; then
   export KIT_TEST_DB_HOST=sandbox-docker
 fi
+if [[ "${KIT_TEST_REVIEW_CYCLE:-false}" == true ]]; then
+  export KIT_TEST_REFERENCE=true KIT_TEST_REFERENCE_VERSION=3
+fi
 round_dir="$(mktemp -d "$(git rev-parse --git-path private-kit-XXXXXX)")"
 round_dir="$(cd "$round_dir" && pwd)"
 if [[ "${KIT_TEST_WITH_VIDEO:-false}" == true ]]; then
@@ -117,6 +120,18 @@ for name in sys.argv[1:]:
     assert value['videoIntegration'] is not None
     path.write_text(json.dumps(value))
 PY
+fi
+if [[ "${KIT_TEST_REVIEW_CYCLE:-false}" == true ]]; then
+  export PDE_INTERNAL_API_TOKEN=kit-local-internal-only
+  node customer-agent-worker/src/main/resources/browser/private-kit-harness.mjs "$round_dir/input.json" "$round_dir/report.json" "$round_dir/captures"
+  node infra/testing/private-kit/beauty-coverage.mjs "$round_dir/beauty-coverage"
+  node infra/testing/private-kit/review-cycle-local.mjs "$round_dir"
+  kill "$worker_pid"
+  wait "$worker_pid" || true
+  worker_pid=''
+  node infra/testing/private-kit/controls.mjs "$round_dir/controls.json"
+  KIT_SCENARIO_LOCAL=true KIT_REVIEW_ONLY=true KIT_SCENARIO_INPUT_KEYS=KIT_FIRST,KIT_SECOND KIT_FIRST="$round_dir/review-1.json" KIT_SECOND="$round_dir/review-2.json" KIT_SCENARIO_RESULTS="$round_dir/scenario-results" mvn -q -f customer-agent-worker/pom.xml '-DargLine=-Xmx256m' -Dtest=PrivateKitScenarioIntegrationTest test >"$round_dir/review-scenarios.log" 2>&1
+  exit 0
 fi
 if [[ "${KIT_TEST_BEAUTY_ONLY:-false}" != true ]]; then
 PDE_INTERNAL_API_TOKEN=kit-local-internal-only node customer-agent-worker/src/main/resources/browser/private-kit-harness.mjs "$round_dir/input.json" "$round_dir/report.json" "$round_dir/captures"

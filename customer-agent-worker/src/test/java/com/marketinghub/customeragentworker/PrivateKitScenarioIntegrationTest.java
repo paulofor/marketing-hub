@@ -37,6 +37,10 @@ class PrivateKitScenarioIntegrationTest {
         .flatMap(
             key ->
                 Stream.of("ADHERENT", "RECOVERY", "SAFETY")
+                    .filter(
+                        s ->
+                            !"true".equals(System.getenv("KIT_REVIEW_ONLY"))
+                                || "ADHERENT".equals(s))
                     .map(s -> Arguments.of(System.getenv(key), s)));
   }
 
@@ -77,15 +81,17 @@ class PrivateKitScenarioIntegrationTest {
         .put("profileCode", input.path("profileCode").asText())
         .put("prototypeVersion", input.path("prototypeVersion").asText())
         .put("packageContractVersion", "PDE_PRIVATE_KIT_PACKAGE_V2");
+    boolean supplement = input.has("reviewEvidenceWork");
+    if (supplement) context.set("reviewEvidenceWork", input.path("reviewEvidenceWork"));
     var task =
         new HashMap<String, Object>(
             Map.of(
                 "taskId",
                 taskId,
                 "processCode",
-                "pde-construction-approval",
+                supplement ? "pde-review-evidence-v1" : "pde-construction-approval",
                 "processVersion",
-                11,
+                supplement ? 1 : 11,
                 "activityId",
                 activity,
                 "sourceReference",
@@ -103,7 +109,11 @@ class PrivateKitScenarioIntegrationTest {
           Object response = Map.of();
           if (path.endsWith("/pending"))
             response =
-                exchange.getRequestURI().getQuery().contains("activityId=" + activity)
+                exchange
+                            .getRequestURI()
+                            .getQuery()
+                            .contains("processCode=" + task.get("processCode") + "&")
+                        && exchange.getRequestURI().getQuery().contains("activityId=" + activity)
                     ? List.of(task)
                     : List.of();
           else if (path.endsWith("/result")) callback.set(json.readTree(body));
@@ -204,14 +214,36 @@ class PrivateKitScenarioIntegrationTest {
       assertThat(result.path("visualAudit").path("captureSessionId"))
           .isEqualTo(frozen.path("visualCapture").path("captureSessionId"));
       assertThat(scenarioEvidence).hasSize(1);
+      if (supplement) {
+        var scope =
+            json.readTree(callback.get().path("evidenceJson").asText())
+                .path("kitVisualReviewScope");
+        assertThat(scope.path("specialtyCode"))
+            .isEqualTo(input.at("/reviewEvidenceWork/specialtyCode"));
+        assertThat(scope.path("zipSha256"))
+            .isEqualTo(input.at("/reviewEvidenceWork/packageSha256"));
+        assertThat(scenarioEvidence.get(0).path("deviceProfile").asText())
+            .isEqualTo("IPHONE_15_PRO");
+      }
       assertThat(scenarioEvidence.get(0).path("screenshotEvidenceIds").get(0).asLong())
           .isEqualTo(evidenceId);
       assertThat(scenarioEvidence.toString()).doesNotContain("screenshotEvidenceKeys", "localPath");
       String results = System.getenv("KIT_SCENARIO_RESULTS");
       if (results != null) {
-        Path output = Path.of(results).resolve(input.path("profileCode").asText());
+        Path output =
+            Path.of(results)
+                .resolve(
+                    supplement
+                        ? input.at("/reviewEvidenceWork/specialtyCode").asText()
+                        : input.path("profileCode").asText());
         Files.createDirectories(output);
         Files.writeString(output.resolve(scenario + ".json"), result.toPrettyString());
+        if (supplement)
+          Files.writeString(
+              output.resolve("scope.json"),
+              json.readTree(callback.get().path("evidenceJson").asText())
+                  .path("kitVisualReviewScope")
+                  .toPrettyString());
       }
     } finally {
       server.stop(0);

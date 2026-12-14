@@ -38,7 +38,7 @@ class ProcessRunReviewEvidenceGuidanceTest {
     when(repository.findByProcessDefinitionIdAndSourceReferenceOrderByCreatedAtAscIdAsc(
             processId, run.getSourceReference()))
         .thenReturn(List.of(review));
-    when(repository.findBySourceReferenceOrderByCreatedAtAscIdAsc(reference))
+    when(repository.reviewChildren(review.getId(), reference))
         .thenReturn(List.of(technical, visual, other));
     var guidance = new ProcessRunGuidance(null, null, null, null, null);
     ReflectionTestUtils.setField(

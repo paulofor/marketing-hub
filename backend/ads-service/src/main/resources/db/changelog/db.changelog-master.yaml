@@ -2271,3 +2271,6 @@ databaseChangeLog:
   - include:
       file: changesets/2026-12-04-turmalina-software-development-v1.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changesets/2026-12-07-pde-review-evidence-cycle-v1.yaml
+      relativeToChangelogFile: true

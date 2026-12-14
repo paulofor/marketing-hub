@@ -27,21 +27,28 @@ const statusClass: Record<AgentTaskStatus, string> = {
 /** Exibe a fila operacional central com a responsabilidade explícita por tarefa. */
 export default function ActiveAgentTasksPage() {
   const [searchParams] = useSearchParams();
-  const sourceReference = searchParams.get("sourceReference")?.trim() || undefined;
+  const sourceReference =
+    searchParams.get("sourceReference")?.trim() || undefined;
   const tasks = useActiveAgentTasks(sourceReference);
+  const review = sourceReference?.match(/^pde-review-evidence:(\d+)$/)?.[1];
   const items = tasks.data ?? [];
   const replay = useReplayAgentTaskResult();
+  const taskCount = items.length === 1 ? "tarefa" : "tarefas";
+  const scopeLabel = review
+    ? items.length === 1 ? "vinculada" : "vinculadas"
+    : items.length === 1 ? "ativa" : "ativas";
 
   return (
     <div>
       <PageTitle>Tarefas dos agentes</PageTitle>
       <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
         <p className="text-body-secondary mb-0">
-          Trabalho aguardando, em execução ou bloqueado, atualizado a cada 15
-          segundos.
+          {review
+            ? `Provas solicitadas no parecer #${review}, com o responsável e o estado de cada entrega.`
+            : "Trabalho aguardando, em execução ou bloqueado, atualizado a cada 15 segundos."}
         </p>
         <span className="badge text-bg-light">
-          {items.length} tarefas ativas
+          {items.length} {taskCount} {scopeLabel}
         </span>
       </div>
 
@@ -52,7 +59,9 @@ export default function ActiveAgentTasksPage() {
         </div>
       ) : null}
       {!tasks.isLoading && !tasks.isError && items.length === 0 ? (
-        <div className="alert alert-success">Nenhuma tarefa ativa.</div>
+        <div className="alert alert-info">
+          {review ? "O BPM ainda não vinculou tarefas a este parecer." : "Nenhuma tarefa ativa."}
+        </div>
       ) : null}
 
       {replay.isError ? (

@@ -43,6 +43,39 @@ public interface KitPrivateArtifactRepository extends JpaRepository<KitPrivateAr
       @Param("version") String version,
       @Param("profile") String profile);
 
+  /** Localiza o manifesto do artefato aceito da sessão, sem ler o pacote binário. */
+  @Query(
+      "select a.manifestJson from KitPrivateArtifact a where a.id=:id and a.cycleId=:cycle and a.productId=:product and a.experimentId=:experiment and a.prototypeVersion=:version and a.profileCode=:profile and a.status='READY'")
+  Optional<String> reviewManifest(
+      @Param("id") String id,
+      @Param("cycle") Long cycle,
+      @Param("product") Long product,
+      @Param("experiment") Long experiment,
+      @Param("version") String version,
+      @Param("profile") String profile);
+
+  /** Busca somente briefing sintético, manifesto e identidade da composição aderente, sem ZIP. */
+  @Query(
+      "select a.inputJson as inputJson, a.manifestJson as manifestJson, a.zipSha256 as zipSha256 from KitPrivateArtifact a where a.cycleId=:cycle and a.productId=:product and a.experimentId=:experiment and a.prototypeVersion=:version and a.profileCode=:profile and (a.fixtureOwner='ADHERENT' or a.fixtureOwner=concat('ADHERENT:',:profile)) and a.status='READY' order by a.id")
+  List<ReviewOriginal> reviewOriginals(
+      @Param("cycle") Long cycle,
+      @Param("product") Long product,
+      @Param("experiment") Long experiment,
+      @Param("version") String version,
+      @Param("profile") String profile);
+
+  /** Expõe a identidade e o necessário para reabrir a mesma fixture privada. */
+  interface ReviewOriginal {
+    /** Devolve o briefing da composição sintética. */
+    String getInputJson();
+
+    /** Devolve o manifesto preservado. */
+    String getManifestJson();
+
+    /** Devolve a identidade dos bytes originais. */
+    String getZipSha256();
+  }
+
   /** Seleciona no banco apenas perfis suportados de ciclos abertos, sem hidratar artefatos. */
   @Query(
       "select a.id from KitPrivateArtifact a, LearningSalesCycle c where a.cycleId = c.id and c.status = 'OPEN' and a.status = 'QUEUED' and a.profileCode in :profiles order by a.createdAt")

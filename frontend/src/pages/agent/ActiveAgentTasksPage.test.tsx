@@ -56,6 +56,8 @@ describe("ActiveAgentTasksPage", () => {
       </MemoryRouter>,
     );
     expect(activeReference).toHaveBeenLastCalledWith("pde-review-evidence:940");
+    expect(screen.getByText(/Provas solicitadas no parecer #940/)).toBeInTheDocument();
+    expect(screen.getByText(/1 tarefa vinculada/)).toBeInTheDocument();
   });
 
   it("mostra a tarefa ativa, o executor e o motivo operacional", () => {

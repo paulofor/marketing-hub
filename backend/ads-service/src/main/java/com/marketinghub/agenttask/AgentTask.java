@@ -61,6 +61,14 @@ public class AgentTask {
   @Column(name = "product_big_idea_json", columnDefinition = "LONGTEXT")
   private String productBigIdeaJson;
 
+  /** Identifica a revisão de origem sem tirar o custo da referência canônica do experimento. */
+  @Column(name = "review_evidence_parent_id")
+  private Long reviewEvidenceParentId;
+
+  /** Entrada congelada do complemento, vinculada ao parecer e aos critérios da mesma execução. */
+  @Column(name = "review_evidence_input_json", columnDefinition = "LONGTEXT")
+  private String reviewEvidenceInputJson;
+
   @Column(name = "source_reference", length = 200)
   private String sourceReference;
 

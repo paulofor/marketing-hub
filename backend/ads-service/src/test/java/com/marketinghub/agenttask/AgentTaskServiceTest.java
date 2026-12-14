@@ -139,12 +139,11 @@ class AgentTaskServiceTest {
                     .doesNotContain("nails-v3"));
     assertThat(service.routePreservedPdeReviewEvidence(127L, 7L, reference)).isEqualTo(first);
     assertThat(delegated).hasSize(2).allMatch(task -> "PENDING".equals(task.getStatus()));
-    when(repository.findBySourceReferenceAndStatusInOrderByUpdatedAtDescIdDesc(
-            "pde-review-evidence:940", List.of("IN_PROGRESS", "BLOCKED", "PENDING")))
+    when(repository.reviewChildren(940L, "pde-review-evidence:940"))
         .thenReturn(List.copyOf(delegated));
     assertThat(service.activeTasks(" pde-review-evidence:940 "))
         .extracting(AgentTaskResponse::id)
-        .containsExactly(950L, 951L);
+        .containsExactly(951L, 950L);
     verify(repository, never()).findByStatusInOrderByUpdatedAtDescIdDesc(any());
     assertThat(review.getResultJson()).isEqualTo(rawReview);
     assertThat(review.getStatus()).isEqualTo("BLOCKED");

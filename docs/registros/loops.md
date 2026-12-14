@@ -157,6 +157,9 @@
 
 ## LOOP-PDE-PROVA-TERMINAL-AGREGADA — 20/10/2026
 
+Em 07/12/2026 a Capella mostrou uma segunda manifestação. O parecer especificava os controles faltantes, mas as delegações sem atividade de processo não chegavam aos executores. O complemento associa cada critério à fila, recupera o original da candidata e devolve as provas à própria revisão. A regressão cobre duas identidades, rejeição sem prova utilizável, avaliação negativa documentada e reenvio idempotente. [Registro e matriz](../homologacao/capella-ciclo-evidencias-4138.md)
+
+
 - **Evidência:** Vega #774 aprovou cinco jornadas; Têmis #780 bloqueou por ausência
   de FAILED, NOT_STARTED e mensagens terminais por dispositivo na mesma v14.
 - **Causa:** o verificador aceitava sessão ainda não encerrada e a cobertura agregada
